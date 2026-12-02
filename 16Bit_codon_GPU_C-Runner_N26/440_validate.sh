@@ -1,0 +1,338 @@
+#!/usr/bin/env bash
+# 440_validate.sh -- TRIAL: three compile-time switches of the qmrv trip, screened at N=21 (the best one once at N=22).
+#   Production stays 436; the default build of 440_kernel_maxd16.cu is 436's kernel.
+#
+# WHY: 439 measured the trip (372.4 warp instructions: R 150.0, T 217). Read in SASS, a row evaluation spends 3 of its 19
+#   instructions counting the rows that have a candidate, and T carries an undo (23.9) and a two-row loop (27.8, 2.2 lanes).
+#   QMRV_IDEM / QMRV_NOUNDO / QMRV_TWOCF take those out without changing what a trip decides (CPU: every combination == 436
+#   per record, and the same trips, scans, commits and pops to the unit).
+#
+#   S0 static: the .py's 440 note, tags, table entry, 3/3 vs 439Py (when found); .cu kernel region sha == 419's, the code
+#      region's fingerprint vs 439's .cu (when found), the qmrv defaults are 436's and the three new switches default to 0  HARD
+#   S1 ptxas / S2-S8 SASS of the 426 kernels / S9 default kernel_qmrv_gpu == 436's (7acf5954, 697)                          HARD
+#   V  the four variant builds (i = IDEM, u = NOUNDO, c = TWOCF, iuc = all): frame 112 B, no spill (HARD); registers and
+#      real instructions of kernel_qmrv_gpu, LDL count (INFO); P5 on the IDEM build
+#   A21   the default build, 64 x 1120, all of N=21: oracle, claims, results.bin sha == production's                        HARD
+#   I21 / U21 / C21 / IUC21  the variants, same shape: oracle, claims, results.bin sha == production's, the log's switches  HARD
+#   A21b  the default build once more (how far two runs of the same binary are apart)                                       INFO
+#   P1 .. P4 against A21 (a registered refutation is listed as FAIL, not HARD)
+#   B22   the fastest variant at N=22, when it is <= ADOPT x A21 and the N=22 input is here: oracle                         HARD
+#   ADOPTION: fastest <= 0.97 x A21 and B22 <= 0.97 x 343,269.938 ms.
+#
+# USAGE: bash 440_validate.sh 2>&1 | tee 440_validate_stdout.log   (inside screen). About 8 min, 15 with B22.
+#   STATIC_ONLY=1; SKIP_BUILD=1; B22=0 (leave N=22 out); VARIANTS="i u c iuc" (a subset); ADOPT=0.97.
+
+set -u
+REV="440"
+SKIP_BUILD="${SKIP_BUILD:-0}"; STATIC_ONLY="${STATIC_ONLY:-0}"
+SEARCH_ROOT="${SEARCH_ROOT:-$HOME}"
+PY_SRC="${PY_SRC:-440Py_kernel_maxd16_final.py}"; PY_BIN="${PY_BIN:-${PY_SRC%.py}}"
+PREV_PY="${PREV_PY:-439Py_kernel_maxd16_final.py}"; PREV_CU="${PREV_CU:-439_kernel_maxd16.cu}"
+CU_SRC="${CU_SRC:-440_kernel_maxd16.cu}"; CU_BIN="${CU_BIN:-440_kernel_maxd16}"
+BK="${BK:-64}"; MB="${MB:-1120}"
+VARIANTS="${VARIANTS:-i u c iuc}"; B22="${B22:-1}"; ADOPT="${ADOPT:-0.97}"
+CU_DIFF_REMOVED="${CU_DIFF_REMOVED:-12}"; CU_DIFF_ADDED="${CU_DIFF_ADDED:-103}"
+declare -A VFLAGS=([i]="-DQMRV_IDEM=1" [u]="-DQMRV_NOUNDO=1" [c]="-DQMRV_TWOCF=1" [iuc]="-DQMRV_IDEM=1 -DQMRV_NOUNDO=1 -DQMRV_TWOCF=1")
+declare -A VSWITCH=([i]="qmrv_idem=1 qmrv_noundo=0 qmrv_twocf=0" [u]="qmrv_idem=0 qmrv_noundo=1 qmrv_twocf=0" [c]="qmrv_idem=0 qmrv_noundo=0 qmrv_twocf=1" [iuc]="qmrv_idem=1 qmrv_noundo=1 qmrv_twocf=1")
+declare -A VCELL=([i]="I21" [u]="U21" [c]="C21" [iuc]="IUC21")
+declare -A VLO=([i]=0.84 [u]=0.93 [c]=0.94 [iuc]=0.76) VHI=([i]=0.95 [u]=1.00 [c]=1.00 [iuc]=0.90) VREF=([i]=0.98 [u]=1.03 [c]=1.03 [iuc]=0.95) VP=([i]=P1 [u]=P2 [c]=P3 [iuc]=P4)
+KERNEL_SHA_419="3b67e26c23bf3454"; QMRV_SHA_427="${QMRV_SHA_C8:-7acf595459d4b7a3}"; QMRV_REAL_427="${QMRV_REAL_C8:-697}"
+NVCC="${NVCC:-/usr/local/cuda/bin/nvcc}"; CUOBJDUMP="${CUOBJDUMP:-/usr/local/cuda/bin/cuobjdump}"; CODON="${CODON:-codon}"; ARCH="${ARCH:-sm_86}"
+CLK_INTERVAL="${CLK_INTERVAL:-5}"; SASS_CHECK="${SASS_CHECK:-1}"
+declare -A ORACLE=([21]="${ORACLE21:-314666222712}" [22]="${ORACLE22:-2691008701644}")
+declare -A PROD=([21]=40238.012 [22]=343269.938)                           # 436 (qmrv p2, centre-first slots, 64 x 1120)
+declare -A BINSHA=([21]="${BINSHA21:-aaee8e8926b718e2}")                   # stride 71,680 (431)
+TS="$(date +%Y%m%d_%H%M%S)"; LOGDIR="${LOGDIR:-${REV}_validate_${TS}}"; TSV="$LOGDIR/${REV}_results.tsv"
+PASS=0; FAIL=0; HARDFAIL=0; declare -a FAILED_CHECKS=()
+pass() { PASS=$((PASS+1)); echo "OK    $1"; }
+# a registered refutation (P*_REFUTED*) is listed as a FAIL but is not a HARD failure
+fail() { FAIL=$((FAIL+1)); [[ "$1" == P*_REFUTED* ]] || HARDFAIL=$((HARDFAIL+1)); FAILED_CHECKS+=("$1"); echo "FAIL  $1: $2"; }
+info() { echo "INFO  $1: $2"; }
+banner() { echo; echo "======================================================"; echo "$*"; echo "======================================================"; }
+ratio() { awk -v a="$1" -v b="$2" 'BEGIN{ if (b+0 == 0) print "nan"; else printf "%.4f", a/b }'; }
+band() { awk -v x="$1" -v lo="$2" -v hi="$3" 'BEGIN{exit !(x>=lo && x<=hi)}'; }
+hms() { awk -v k="${1:-0}" 'BEGIN{printf "%d:%02d:%04.1f", int(k/3600000), int(k/60000)%60, (k/1000)%60}'; }
+summary_exit() {
+  if [[ -d "$LOGDIR" ]]; then
+    { echo "=== $REV env (post) $(date -Is) ==="; nvidia-smi 2>&1; } > "$LOGDIR/99_env_post.txt" 2>&1
+    rm -f "$LOGDIR"/bins/*_results.bin 2>/dev/null
+    TARBALL="${LOGDIR}.tar.gz"; tar czf "$TARBALL" "$LOGDIR" 2>/dev/null && echo "tarball: $TARBALL"
+  fi
+  echo; echo "===== ${REV} summary ====="; echo "OK=$PASS  FAIL=$FAIL  (HARD failures: $HARDFAIL)"
+  if [[ "$FAIL" -gt 0 ]]; then echo "FAILED CHECKS (registered refutations are listed here too -- read the label):"; for c in "${FAILED_CHECKS[@]}"; do echo "  - $c"; done; exit 1; fi
+  exit 0
+}
+# locate <glob>: here first (newest), then anywhere under SEARCH_ROOT; prints an absolute path or nothing
+locate() {
+  local f; f="$(ls -t $1 2>/dev/null | head -1)"
+  if [[ -n "$f" && -s "$f" ]]; then echo "$PWD/$f"; return; fi
+  f="$(find "$SEARCH_ROOT" \( -type f -o -type l \) -name "$1" 2>/dev/null | while read -r x; do [[ -s "$x" ]] && { echo "$x"; break; }; done)"
+  [[ -n "$f" ]] && echo "$f"
+}
+nrec() { echo $(( $(stat -L -c %s "$1" 2>/dev/null || echo 0) / 28 )); }
+
+# ---------------------------------------------------------------------
+# 1. Static (S0)
+# ---------------------------------------------------------------------
+for f in "$PY_SRC" "$CU_SRC"; do [[ -f "$f" ]] && pass "file_present[$f]" || fail "file_present[$f]" "missing"; done
+[[ "$FAIL" -gt 0 ]] && { echo "OK=$PASS FAIL=$FAIL"; exit 1; }
+# the PRODUCTION input, by its preset count and its record count (438 r2)
+EXPIN21="${EXPIN21:-2025282}"
+INP21="$(locate "constellations_N21_6.bin.soa_ref_361.bin.*sched394f.bin")"
+if [[ -n "$INP21" && -s "$INP21" && "$(nrec "$INP21")" != "$EXPIN21" ]]; then fail "input_records[N=21]" "$INP21 has $(nrec "$INP21") records, the production input has $EXPIN21"
+elif [[ -n "$INP21" && -s "$INP21" ]]; then pass "input_located[N=21] $INP21 ($(nrec "$INP21") records, 6 preset queens: the production input)"
+else fail "input_located[N=21]" "no constellations_N21_6.bin.*.sched394f.bin here or under $SEARCH_ROOT"; fi
+EXPIN22="${EXPIN22:-28719035}"; INP22=""
+if [[ "$B22" == "1" ]]; then INP22="$(locate "constellations_N22_7.bin.soa_ref_361.bin.*sched394f.bin")"
+  if [[ -n "$INP22" && -s "$INP22" && "$(nrec "$INP22")" == "$EXPIN22" ]]; then pass "input_located[N=22] $INP22 ($(nrec "$INP22") records)"
+  else info "input_located[N=22]" "no constellations_N22_7.bin.*.sched394f.bin with $EXPIN22 records here or under $SEARCH_ROOT (found: ${INP22:-nothing}): B22 will be left out"; INP22=""; fi
+fi
+py_code_region() { python3 -c "
+import sys
+lines=open(sys.argv[1],encoding='utf-8').read().split('\n')
+i=next(i for i,l in enumerate(lines) if l.startswith('import '))
+sys.stdout.write('\n'.join(l for l in lines[i:] if not l.lstrip().startswith('#')))
+" "$1"; }
+py_code_region "$PY_SRC" > "/tmp/${REV}_code_only.py"; CODE="/tmp/${REV}_code_only.py"
+grep -q "^## ${REV} " "$PY_SRC" && pass "py_revision_note_present (the '## ${REV} ...' block in the docstring)" || fail "py_revision_note_present" "no '## ${REV} ...' note block in the .py"
+grep -qE "^REV_TAG:str=\"${REV}\"" "$CODE" && pass "source_rev_tag_is_${REV}" || fail "source_rev_tag_is_${REV}" "wrong REV_TAG"
+grep -qF "CRunnerEntry(17,\"./${CU_BIN}\",\"NQ_BLOCK=${BK} NQ_LOGIC=qmrv NQ_HELPER_CTX=1 NQ_HELPER_MB=128 \"" "$CODE" && pass "source_table_entry_maxd17_${REV}_binary_NQ_BLOCK_${BK}_NQ_LOGIC_qmrv_helper_prefix" || fail "source_table_entry" "table entry wrong"
+grep -qE "^A10G_FINAL_DEFAULT_MAX_BLOCKS:int=${MB}\b" "$CODE" && grep -qE "^A10G_FINAL_DEFAULT_BLOCK:int=32\b" "$CODE" && pass "source_default_max_blocks_is_${MB} (the .py own BLOCK stays 32; the runner gets NQ_BLOCK=${BK} from the table)" || fail "source_default_max_blocks_is_${MB}" "default not ${MB}"
+[[ -f "$PREV_PY" ]] || PREV_PY="$(find "$SEARCH_ROOT" -name 439Py_kernel_maxd16_final.py 2>/dev/null | head -1)"
+if [[ -n "$PREV_PY" && -f "$PREV_PY" ]]; then
+  py_code_region "$PREV_PY" > "/tmp/${REV}_prev_code.py"
+  PR_=$(diff "/tmp/${REV}_prev_code.py" "$CODE" | grep -c '^<' || true); PA_=$(diff "/tmp/${REV}_prev_code.py" "$CODE" | grep -c '^>' || true)
+  [[ "$PR_" == "3" && "$PA_" == "3" ]] && pass "py_diff_fingerprint_vs_439Py (removed=3 added=3 EXECUTABLE lines: the two tags and the binary name; $PREV_PY)" || fail "py_diff_fingerprint_vs_439Py" "removed=$PR_ added=$PA_, expected 3/3"
+else info "py_diff_fingerprint_vs_439Py" "skipped (439Py not found)"; fi
+cu_code_region() { python3 - "$1" <<'PYEOF'
+import sys
+def strip(src):
+    out=[]; i=0; n=len(src); in_str=None
+    while i<n:
+        c=src[i]
+        if in_str:
+            out.append(c)
+            if c=='\\' and i+1<n: out.append(src[i+1]); i+=2; continue
+            if c==in_str: in_str=None
+            i+=1; continue
+        if c in ('"',"'"): in_str=c; out.append(c); i+=1; continue
+        if src.startswith('/*',i):
+            j=src.find('*/',i+2); j=n if j<0 else j+2
+            out.append('\n'*src[i:j].count('\n')); i=j; continue
+        if src.startswith('//',i):
+            j=src.find('\n',i); j=n if j<0 else j
+            i=j; continue
+        out.append(c); i+=1
+    return ''.join(out)
+lines=strip(open(sys.argv[1],encoding='utf-8').read()).split('\n')
+try: k=next(i for i,l in enumerate(lines) if l.startswith('#include'))
+except StopIteration: k=0
+sys.stdout.write('\n'.join(l.rstrip() for l in lines[k:] if l.strip())+'\n')
+PYEOF
+}
+extract_kernel() { awk '/^static uint64_t process_one_task\(/{f=1} f{print} /^    results\[tid\] = thread_total;/{g=1} g&&/^}/{exit}' "$1"; }
+cu_code_region "$CU_SRC" > "/tmp/${REV}_cur_code.cu"
+KB="$(extract_kernel "/tmp/${REV}_cur_code.cu" | sha256sum | cut -d' ' -f1)"
+[[ "$KB" == "$KERNEL_SHA_419"* ]] && pass "cu_kernel_region_sha_is_419s (${KB:0:16})" || fail "cu_kernel_region_sha" "sha ${KB:0:16} != $KERNEL_SHA_419"
+[[ -f "$PREV_CU" ]] || PREV_CU="$(find "$SEARCH_ROOT" -name 439_kernel_maxd16.cu 2>/dev/null | head -1)"
+if [[ -n "$PREV_CU" && -f "$PREV_CU" ]]; then
+  cu_code_region "$PREV_CU" > "/tmp/${REV}_prev_code.cu"
+  CR_=$(diff "/tmp/${REV}_prev_code.cu" "/tmp/${REV}_cur_code.cu" | grep -c '^<' || true); CA_=$(diff "/tmp/${REV}_prev_code.cu" "/tmp/${REV}_cur_code.cu" | grep -c '^>' || true)
+  [[ "$CR_" == "$CU_DIFF_REMOVED" && "$CA_" == "$CU_DIFF_ADDED" ]] && pass "cu_diff_fingerprint_vs_439 (removed=$CR_ added=$CA_ code lines, comments aside; $PREV_CU)" || fail "cu_diff_fingerprint_vs_439" "removed=$CR_ added=$CA_, expected $CU_DIFF_REMOVED/$CU_DIFF_ADDED"
+else info "cu_diff_fingerprint_vs_439" "skipped (439 .cu not found)"; fi
+grep -qE '^#define QMRV_IDEM 0\b' "/tmp/${REV}_cur_code.cu" && grep -qE '^#define QMRV_NOUNDO 0\b' "/tmp/${REV}_cur_code.cu" && grep -qE '^#define QMRV_TWOCF 0\b' "/tmp/${REV}_cur_code.cu" && pass "cu_440_switches_default_to_0 (QMRV_IDEM, QMRV_NOUNDO, QMRV_TWOCF)" || fail "cu_440_switches_default_to_0" "a 440 switch is not 0 by default"
+grep -qE '^#define QMRV_FORCED 0\b' "/tmp/${REV}_cur_code.cu" && grep -qE '^#define QMRV_K 8\b' "/tmp/${REV}_cur_code.cu" && grep -qE '^#define QMRV_CKPT 0\b' "/tmp/${REV}_cur_code.cu" && grep -qE '^#define QMRV_POPLOOP 2\b' "/tmp/${REV}_cur_code.cu" && grep -qE '^#define QMRV_COVER 1\b' "/tmp/${REV}_cur_code.cu" && grep -qE '^#define QMRV_ORDER 1\b' "/tmp/${REV}_cur_code.cu" && grep -qE '^#define QMRV_ORDER_C 8\b' "/tmp/${REV}_cur_code.cu" && pass "cu_qmrv_defaults_are_436s (K 8, FORCED 0, CKPT 0, POPLOOP 2, COVER 1, ORDER 1, ORDER_C 8)" || fail "cu_qmrv_defaults" "the defaults are not 436's"
+grep -q "rev${REV} " "$CU_SRC" && pass "cu_header_note_present" || fail "cu_header_note_present" "no rev${REV} note"
+mkdir -p "$LOGDIR/sass" "$LOGDIR/bins"; pass "logdir_created[$LOGDIR]"
+{ echo "=== $REV env (pre) $(date -Is) ==="; nvidia-smi 2>&1; } > "$LOGDIR/00_env_pre.txt" 2>&1
+[[ "$HARDFAIL" -gt 0 ]] && summary_exit
+[[ "$STATIC_ONLY" == "1" ]] && { info "STATIC_ONLY" "stopping before the build"; summary_exit; }
+
+# ---------------------------------------------------------------------
+# 2. Build, ptxas (S1), SASS (S2-S9)
+# ---------------------------------------------------------------------
+[[ ! -x "$NVCC" ]] && NVCC="nvcc"; [[ ! -x "$CUOBJDUMP" ]] && CUOBJDUMP="cuobjdump"
+ptx_stats() { FR="$(grep -A3 "$1" "$2" | grep -o '[0-9]* bytes stack frame' | head -1 | cut -d' ' -f1)"; SP="$(grep -A3 "$1" "$2" | grep -o '[0-9]* bytes spill stores, [0-9]* bytes spill loads' | head -1)"; RG="$(grep -A3 "$1" "$2" | grep -o 'Used [0-9]* registers' | head -1 | grep -o '[0-9]*')"; }
+# sass_stat <dump> <function substring> [load mnemonic prefix]: sha16 / real instructions / shortest backward loop holding that load / all lines
+sass_stat() { python3 - "$1" "$2" "${3:-LDL}" <<'PYEOF'
+import sys,re,hashlib
+out={};cur=None
+for line in open(sys.argv[1],errors='replace'):
+    m=re.match(r'\s*Function\s*:\s*(\S+)',line)
+    if m: cur=m.group(1); out[cur]=[]; continue
+    if cur is None: continue
+    m=re.match(r'\s*/\*([0-9a-fA-F]+)\*/\s*(.*?);\s*(/\*.*\*/)?\s*$',line)
+    if m: out[cur].append((int(m.group(1),16),m.group(2).strip()))
+k=[k for k in out if sys.argv[2] in k]
+if len(k)!=1: print("CANNOT_LOCATE -1 -1 -1"); sys.exit(0)
+I=out[k[0]]
+real=sum(1 for _,s in I if not s.startswith('NOP'))
+best=None
+for a,s in I:
+    m=re.match(r'(@!?P\d\s+)?BRA\s+(0x[0-9a-f]+)$',s)
+    if not m: continue
+    t=int(m.group(2),16)
+    if t>=a: continue
+    b=[x for x in I if t<=x[0]<=a]
+    if any(x[1].startswith(sys.argv[3]) for x in b) and (best is None or len(b)<len(best)): best=b
+print(hashlib.sha256('\n'.join(s for _,s in I).encode()).hexdigest()[:16], real, len(best) if best else -1, len(I))
+PYEOF
+}
+# sass_fn <dump> <function substring> : that function's listing only
+sass_fn() { python3 - "$1" "$2" <<'PYEOF'
+import sys,re
+cur=None; on=False
+for line in open(sys.argv[1],errors='replace'):
+    m=re.match(r'\s*Function\s*:\s*(\S+)',line)
+    if m: on=(sys.argv[2] in m.group(1))
+    if on: sys.stdout.write(line)
+PYEOF
+}
+banner "Building"
+if [[ "$SKIP_BUILD" == "1" ]]; then
+  [[ -x "$CU_BIN" ]] && pass "existing_binary_used[$CU_BIN] (SKIP_BUILD=1)" || { fail "binaries_missing" "$CU_BIN absent and SKIP_BUILD=1"; summary_exit; }
+else
+  rm -f "$CU_BIN"; "$NVCC" -O3 -arch="$ARCH" -lineinfo -Xptxas -v -o "$CU_BIN" "$CU_SRC" -lcuda > "$LOGDIR/05_nvcc_${REV}.log" 2>&1
+  [[ -x "$CU_BIN" ]] && pass "nvcc_build[$CU_BIN]" || { fail "nvcc_build" "$(grep -i error "$LOGDIR/05_nvcc_${REV}.log" | head -3)"; summary_exit; }
+  L="$LOGDIR/05_nvcc_${REV}.log"
+  for pair in 402:160 403:160 423:176 424:184 425:192; do IFS=: read -r LY want <<< "$pair"; ptx_stats "kernel_dfs_iter_gpu_maxd16ILi${LY}E" "$L"
+    [[ "$FR" == "$want" && "$SP" == "0 bytes spill stores, 0 bytes spill loads" && "${RG:-99}" -le 44 ]] && pass "S1_ptxas_L${LY}_frame${want}_spill0_regs${RG}" || fail "S1_ptxas_L${LY}" "frame=${FR}B regs=${RG} ${SP} (expected $want / 0 / <= 44)"; done
+  ptx_stats "kernel_queue_gpu" "$L"
+  [[ "$FR" == "192" && "$SP" == "0 bytes spill stores, 0 bytes spill loads" ]] && pass "S1_ptxas_queue_frame192_spill0_regs${RG}" || fail "S1_ptxas_queue" "frame=${FR:-?}B regs=${RG:-?} ${SP:-no ptxas line}"
+  ptx_stats "kernel_qmrv_gpu" "$L"
+  [[ "$FR" == "112" && "$SP" == "0 bytes spill stores, 0 bytes spill loads" ]] && pass "S1_ptxas_qmrv_frame112_spill0_regs${RG} (436: 112 / 48)" || { fail "S1_ptxas_qmrv" "frame=${FR:-?}B regs=${RG:-?} ${SP:-no ptxas line}"; summary_exit; }
+fi
+"$CUOBJDUMP" -sass "./$CU_BIN" > "$LOGDIR/sass/${CU_BIN}.txt" 2>&1
+if [[ "$SASS_CHECK" == "1" ]]; then
+for trip in "kernel_dfs_iter_gpu_maxd16ILi402E:821302f227dcd160:446:S2_402" "kernel_dfs_iter_gpu_maxd16ILi403E:e940cb96e5e65fc4:445:S3_403" "kernel_dfs_iter_gpu_maxd16ILi423E:c8316e183df391d7:447:S4_423" "kernel_dfs_iter_gpu_maxd16ILi424E:f60ecee7eab9450b:447:S5_424" "kernel_dfs_iter_gpu_maxd16ILi425E:4e3b9e8f0366db1a:454:S6_425" "kernel_queue_gpu:66d7b91957692186:355:S8_queue"; do IFS=: read -r fn want wreal tag <<< "$trip"
+  read -r N_SHA N_REAL N_LOOP N_TOT <<< "$(sass_stat "$LOGDIR/sass/${CU_BIN}.txt" "$fn" LDL.64)"
+  [[ "$N_SHA" == "$want" && "$N_REAL" == "$wreal" ]] && pass "${tag}_sass_is_426s (sha $N_SHA, real $N_REAL)" || { fail "${tag}_sass_differs_from_426" "sha $N_SHA real $N_REAL, recorded $want / $wreal: stop"; summary_exit; }
+done
+read -r N_SHA N_REAL N_LOOP N_TOT <<< "$(sass_stat "$LOGDIR/sass/${CU_BIN}.txt" "kernel_qmrv_gpu" LDL)"
+[[ "$N_SHA" == "$QMRV_SHA_427" && "$N_REAL" == "$QMRV_REAL_427" ]] && pass "S9_qmrv_sass_is_436s (sha $N_SHA, real $N_REAL: the production kernel)" || { fail "S9_qmrv_sass_differs_from_436" "sha $N_SHA real $N_REAL, recorded $QMRV_SHA_427 / $QMRV_REAL_427: stop"; summary_exit; }
+for trip in "kernel_refill_gpu:1fa851e7544fbab9:S7_refill" "kernel_mrv_gpu:500eb8a37ec40f49:S7_mrv"; do IFS=: read -r fn want tag <<< "$trip"
+  read -r N_SHA N_REAL N_LOOP N_TOT <<< "$(sass_stat "$LOGDIR/sass/${CU_BIN}.txt" "$fn" LDL)"; [[ "$N_SHA" == "$want" ]] && pass "${tag}_sass_is_426s (sha $N_SHA)" || info "${tag}_sass" "sha $N_SHA, recorded $want (not on the -g path)"; done
+fi
+if [[ "$SKIP_BUILD" != "1" && -s rev386_validation_helpers.py ]]; then rm -f "$PY_BIN"; "$CODON" build -release "$PY_SRC" > "$LOGDIR/06_codon_${REV}.log" 2>&1
+  [[ -x "$PY_BIN" ]] && pass "CB_codon_build[$PY_BIN]" || { fail "CB_codon_build" "$(tail -3 "$LOGDIR/06_codon_${REV}.log")"; summary_exit; }
+else info "CB_codon_build" "skipped (rev386_validation_helpers.py is not in this directory, or SKIP_BUILD=1); the .py differs from 439Py in two tags and the binary name"; fi
+power_of() { python3 - "$1" <<'PYEOF'
+import sys
+p=[]
+for l in open(sys.argv[1]).read().split('\n')[1:]:
+    c=l.split(',')
+    try:
+        if len(c)>=6 and float(c[5])>50: p.append((float(c[3]),float(c[1])))
+    except ValueError: pass
+if len(p)<4: print("0 0 0 0")
+else:
+    lo=sum(1 for w,_ in p if w<200); print("%.0f %d %.0f %d"%(sum(w for w,_ in p)/len(p), lo*5, sum(c for _,c in p)/len(p), len(p)*5))
+PYEOF
+}
+
+[[ "$HARDFAIL" -gt 0 ]] && summary_exit
+# ---------------------------------------------------------------------
+# 2b. The variant builds (V)
+# ---------------------------------------------------------------------
+banner "Variant builds: $VARIANTS"
+declare -A VREAL=() VREGS=() VLDL=()
+for v in $VARIANTS; do
+  [[ -n "${VFLAGS[$v]:-}" ]] || { fail "variant_known[$v]" "VARIANTS holds '$v'; known: i u c iuc"; summary_exit; }
+  VB="${CU_BIN}_${v}"; VL="$LOGDIR/05_nvcc_${REV}_${v}.log"
+  if [[ "$SKIP_BUILD" == "1" ]]; then
+    [[ -x "$VB" ]] && pass "V_existing_binary_used[$VB] (SKIP_BUILD=1)" || { fail "V_binary_missing[$VB]" "absent and SKIP_BUILD=1"; summary_exit; }
+  else
+    rm -f "$VB"; "$NVCC" -O3 -arch="$ARCH" -lineinfo -Xptxas -v ${VFLAGS[$v]} -o "$VB" "$CU_SRC" -lcuda > "$VL" 2>&1
+    [[ -x "$VB" ]] || { fail "V_nvcc_build[$VB]" "$(grep -i error "$VL" | head -3)"; summary_exit; }
+    ptx_stats "kernel_qmrv_gpu" "$VL"; VREGS[$v]="${RG:-?}"
+    [[ "$FR" == "112" && "$SP" == "0 bytes spill stores, 0 bytes spill loads" ]] && pass "V_build[$VB] ${VFLAGS[$v]} : frame ${FR} B, no spill, ${RG} registers (436: 112 / 48)" || { fail "V_ptxas[$v]" "frame=${FR:-?}B regs=${RG:-?} ${SP:-no ptxas line} (the local memory must stay 112 B, no spill)"; summary_exit; }
+  fi
+  "$CUOBJDUMP" -sass "./$VB" > "$LOGDIR/sass/${VB}.txt" 2>&1
+  read -r N_SHA N_REAL N_LOOP N_TOT <<< "$(sass_stat "$LOGDIR/sass/${VB}.txt" "kernel_qmrv_gpu" LDL)"
+  sass_fn "$LOGDIR/sass/${VB}.txt" "kernel_qmrv_gpu" > "$LOGDIR/sass/qmrv_${v}.txt"
+  VREAL[$v]="$N_REAL"; VLDL[$v]="$(grep -c 'LDL' "$LOGDIR/sass/qmrv_${v}.txt" || true)"
+  info "V_sass[$v]" "kernel_qmrv_gpu: $N_REAL real instructions (436: $QMRV_REAL_427), ${VLDL[$v]} LDL (436: 14), ${VREGS[$v]:-?} registers, sha $N_SHA"
+  # every other kernel of the binary is untouched: the queue kernel's SASS again
+  read -r Q_SHA Q_REAL Q_L Q_T <<< "$(sass_stat "$LOGDIR/sass/${VB}.txt" "kernel_queue_gpu" LDL.64)"
+  [[ "$SASS_CHECK" != "1" ]] || [[ "$Q_SHA" == "66d7b91957692186" ]] && pass "V_other_kernels_untouched[$v] (kernel_queue_gpu sha $Q_SHA)" || fail "V_other_kernels_untouched[$v]" "kernel_queue_gpu sha $Q_SHA, recorded 66d7b91957692186"
+done
+sass_fn "$LOGDIR/sass/${CU_BIN}.txt" "kernel_qmrv_gpu" > "$LOGDIR/sass/qmrv_default.txt"
+if [[ -n "${VREAL[i]:-}" && "${VREAL[i]}" -gt 0 ]]; then
+  if [[ "${VREAL[i]}" -le 673 ]]; then pass "P5_idem_static_instructions_le_673 (${VREAL[i]}; 436: 697)"
+  elif [[ "${VREAL[i]}" -ge 690 ]]; then fail "P5_REFUTED_idem_static_instructions" "${VREAL[i]} >= 690 (stated <= 673): the compiler did not take the counter out of the row"
+  else info "P5_outside_statement" "IDEM build: ${VREAL[i]} real instructions, stated <= 673"; fi
+fi
+[[ "$HARDFAIL" -gt 0 ]] && summary_exit
+# ---------------------------------------------------------------------
+# 3. Cells (direct runs, NQ_LOGIC=qmrv, 64 x 1120)
+# ---------------------------------------------------------------------
+printf 'cell\tN\tbinary\tshape\trecords\tkernel_ms\ttotal_sum\tresults_sha\twall_s\tstart\n' > "$TSV"
+gpu_empty() { local apps; apps="$(nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader 2>/dev/null | tr -d ' ')"; [[ -z "$apps" ]] || { fail "$1_gpu_empty_before" "compute process(es) present: $apps"; return 1; }; }
+field() { grep -o "$2=[0-9.]*" "$1" 2>/dev/null | head -1 | cut -d= -f2; }
+run_cell() { # TAG N INPUT EXPECT('' = none) BLOCK MB TIMEOUT [BINARY]
+  local tag="$1" n="$2" in="$3" exp="$4" bk="$5" mb="$6" to="$7" lg="$LOGDIR/cell_$1.log" out="$LOGDIR/bins/$1_results.bin" bin="${8:-$CU_BIN}"
+  C_MS=""; C_TOT=""; gpu_empty "$tag" || return 1
+  echo "time,sm_mhz,mem_mhz,power_w,temp_c,util_pct" > "$LOGDIR/clk_${tag}.tsv"
+  ( while true; do nvidia-smi --query-gpu=timestamp,clocks.sm,clocks.mem,power.draw,temperature.gpu,utilization.gpu --format=csv,noheader,nounits 2>/dev/null; sleep "$CLK_INTERVAL"; done ) >> "$LOGDIR/clk_${tag}.tsv" 2>/dev/null &
+  local clkpid=$! start t0; start="$(date -Is)"; t0=$(date +%s)
+  env -u NQ_PAD_MB -u NQ_CARVEOUT -u NQ_EXTRA_CTX -u NQ_LAYOUT -u NQ_REC_OUT NQ_BLOCK="$bk" NQ_MAX_BLOCKS="$mb" NQ_LOGIC=qmrv NQ_HELPER_CTX=1 NQ_HELPER_MB=128 \
+    timeout --signal=TERM --kill-after=60s "$to" "./$bin" "$n" "$in" "$out" $exp > "$lg" 2>&1; local rc=$?
+  kill "$clkpid" 2>/dev/null; wait "$clkpid" 2>/dev/null || true
+  local kms tot recs pw lo mhz secs wall=$(( $(date +%s) - t0 ))
+  kms="$(field "$lg" kernel_ms)"; tot="$(field "$lg" total_sum)"; recs="$(field "$lg" records)"
+  read -r pw lo mhz secs <<< "$(power_of "$LOGDIR/clk_${tag}.tsv")"
+  C_SHA="$(sha256sum "$out" 2>/dev/null | cut -c1-16)"
+  printf '%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\t%s\n' "$tag" "$n" "$bin" "${bk}x${mb}" "${recs:-?}" "${kms:-?}" "${tot:-?}" "$C_SHA" "$wall" "$start" >> "$TSV"
+  rm -f "$out"
+  if [[ "$rc" == "0" && -n "$kms" && -n "$tot" ]] && grep -q "\[gpu-config\] BLOCK=${bk} MAX_BLOCKS=${mb} " "$lg" && grep -q "claims=$(( ${recs:-0} + bk * mb )) " "$lg" && { [[ -z "$exp" ]] || { [[ "$tot" == "$exp" ]] && grep -q '\[gpu-run-correctness\] MATCH' "$lg"; }; }; then
+    pass "${tag} [N=$n, ${bk}x${mb}, ${recs} records] kernel_ms=$kms ($(hms "$kms")) total_sum=$tot$([[ -n "$exp" ]] && echo " MATCH") | ${pw} W mean, SM ${mhz} MHz"; C_MS="$kms"; C_TOT="$tot"
+  else fail "${tag}" "rc=$rc total_sum=${tot:-?} expected ${exp:-any} ($(tail -1 "$lg" | cut -c1-160))"; return 1; fi
+}
+banner "GPU: A21 (production, ${BK}x${MB}, all of N=21)"
+run_cell A21 21 "$INP21" "${ORACLE[21]}" "$BK" "$MB" 20m || summary_exit
+[[ "$C_SHA" == "${BINSHA[21]}" ]] && pass "A21_results_sha_is_productions (${C_SHA:0:8})" || { fail "A21_results_sha" "$C_SHA, production's is ${BINSHA[21]}"; summary_exit; }
+A_MS="$C_MS"; RA="$(ratio "$C_MS" "${PROD[21]}")"
+if band "$RA" 0.97 1.03; then pass "A21_within_3pct_of_436 ($RA x ${PROD[21]} ms)"; else info "A21_not_within_3pct_of_436" "$RA: the machine is not in its usual state (the profile is still valid as a profile)"; fi
+
+declare -A CMS=()
+for v in $VARIANTS; do
+  T="${VCELL[$v]}"; banner "GPU: $T (${VFLAGS[$v]}, ${BK}x${MB}, all of N=21)"
+  run_cell "$T" 21 "$INP21" "${ORACLE[21]}" "$BK" "$MB" 20m "${CU_BIN}_${v}" || summary_exit
+  [[ "$C_SHA" == "${BINSHA[21]}" ]] && pass "${T}_results_sha_is_productions (${C_SHA:0:8}: every thread's sum of record results is 436's)" || { fail "${T}_results_sha" "$C_SHA, production's is ${BINSHA[21]}"; summary_exit; }
+  grep -q "\[gpu-logic\].*${VSWITCH[$v]}" "$LOGDIR/cell_${T}.log" && pass "${T}_ran_the_variant (${VSWITCH[$v]})" || { fail "${T}_ran_the_variant" "the log's [gpu-logic] line does not say ${VSWITCH[$v]}"; summary_exit; }
+  CMS[$v]="$C_MS"
+done
+banner "GPU: A21b (the default build once more)"
+if run_cell A21b 21 "$INP21" "${ORACLE[21]}" "$BK" "$MB" 20m; then info "A21b_over_A21" "$(ratio "$C_MS" "$A_MS") (two runs of the same binary)"; fi
+
+banner "Ratios against A21 ($A_MS ms)"
+BEST=""; BEST_R="9"
+for v in $VARIANTS; do
+  T="${VCELL[$v]}"; R="$(ratio "${CMS[$v]}" "$A_MS")"; P="${VP[$v]}"
+  if band "$R" "${VLO[$v]}" "${VHI[$v]}"; then pass "${P}_${T}_over_A21_in_${VLO[$v]}_${VHI[$v]} ($R; ${CMS[$v]} ms; ${VREAL[$v]:-?} instructions, ${VREGS[$v]:-?} registers)"
+  elif band "$R" "${VREF[$v]}" 99; then fail "${P}_REFUTED_${T}_over_A21" "$R >= ${VREF[$v]} (stated ${VLO[$v]} .. ${VHI[$v]}; ${CMS[$v]} ms; ${VREAL[$v]:-?} instructions)"
+  else info "${P}_outside_statement" "$T / A21 = $R (stated ${VLO[$v]} .. ${VHI[$v]}; ${CMS[$v]} ms; ${VREAL[$v]:-?} instructions, ${VREGS[$v]:-?} registers)"; fi
+  awk -v a="$R" -v b="$BEST_R" 'BEGIN{exit !(a<b)}' && { BEST="$v"; BEST_R="$R"; }
+done
+info "fastest_variant" "${VCELL[$BEST]} (${VFLAGS[$BEST]}): $BEST_R x A21"
+ADOPTED=0; R22="-"
+if band "$BEST_R" 0 "$ADOPT"; then
+  pass "N21_fastest_variant_le_${ADOPT}_x_A21 (${VCELL[$BEST]}: $BEST_R)"
+  if [[ "$B22" == "1" && -n "$INP22" ]]; then
+    banner "GPU: B22 (${VFLAGS[$BEST]}, ${BK}x${MB}, all of N=22; 436: ${PROD[22]} ms)"
+    if run_cell B22 22 "$INP22" "${ORACLE[22]}" "$BK" "$MB" 30m "${CU_BIN}_${BEST}"; then
+      R22="$(ratio "$C_MS" "${PROD[22]}")"
+      if band "$R22" 0 "$ADOPT"; then pass "B22_le_${ADOPT}_x_436 ($R22 x ${PROD[22]} ms)"; ADOPTED=1; else info "B22_not_le_${ADOPT}_x_436" "$R22 x ${PROD[22]} ms"; fi
+    fi
+  else info "B22" "left out (B22=$B22, N=22 input: ${INP22:-not found}): the adoption rule needs it -- run it with 441 or with B22=1"; fi
+else info "N21_no_variant_le_${ADOPT}_x_A21" "fastest: ${VCELL[$BEST]} at $BEST_R"; fi
+if [[ "$ADOPTED" == "1" ]]; then info "ADOPTION_RULE_MET" "${VFLAGS[$BEST]}: N=21 $BEST_R x A21, N=22 $R22 x 436 -> 441 makes it the default and runs -g 21 23"
+else info "ADOPTION_RULE_NOT_MET" "production stays 436 (fastest at N=21: ${VCELL[$BEST]} $BEST_R)"; fi
+banner "Results"; python3 - "$TSV" <<'PYEOF' | tee "$LOGDIR/9_cells.txt"
+import sys
+rows=[l.rstrip('\n').split('\t') for l in open(sys.argv[1])]
+w=[max(len(r[i]) for r in rows if i<len(r)) for i in range(len(rows[0]))]
+for r in rows: print('  '.join(c.ljust(w[i]) for i,c in enumerate(r)))
+PYEOF
+echo "results: $TSV"
+summary_exit
