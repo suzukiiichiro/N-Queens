@@ -143,7 +143,9 @@ else
   for p in "${WPIDS[@]}"; do wait "$p"; done
   cleanup; trap - EXIT
   WALL_S=$(( $(date +%s)-T_RUN0 )); RUN_END="$(now)"
-  info "run_end" "$RUN_END wall=${WALL_S}s ($(hms $(( WALL_S * 1000 ))))"
+  echo "$WALL_S" >> "$LOGDIR/2_wall${WTAG}.txt"      # r3: one line a start of this script, so that a resumed run still knows its whole wall clock
+  WALL_S="$(awk '{s+=$1} END{print s+0}' "$LOGDIR/2_wall${WTAG}.txt")"
+  info "run_end" "$RUN_END wall=${WALL_S}s ($(hms $(( WALL_S * 1000 )))) over $(wc -l < "$LOGDIR/2_wall${WTAG}.txt") start(s) of this script"
   apps="$(nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader 2>/dev/null | tr -d ' ')"; [[ -z "$apps" ]] && pass "gpu_residue_none" || fail "gpu_residue" "$apps"
 fi
 
