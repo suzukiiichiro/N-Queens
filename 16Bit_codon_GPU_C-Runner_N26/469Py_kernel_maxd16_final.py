@@ -45,7 +45,7 @@ $ Ctrl + A + D
 $ screen -r nq25
 
 実行
-[g5.12xlarge x 1]
+[g5.12xlarge x 1] N5-22[gpux1] N23-26[gpux4]
 2026年 12月 16日 水曜日 17:03:03 JST
 NQ_CRunner2$ set -o pipefail; bash 469_g5_26_run.sh 2>&1 | tee -a 469_g5_26_stdout.log
 GPU mode selected                                                            
@@ -69,7 +69,7 @@ GPU mode selected
 21:      314666222712                0          0:00:22.390    ok           
 22:     2691008701644                0          0:03:14.064    ok
 23:    24233937684440                0          0:06:36.000    ok
-
+24:   227514171973736                0          0:59:15.000    ok
 
 NQ_CRunner$ LO=25 HI=25 bash 468_g5_24_run.sh
 GPU mode selected
