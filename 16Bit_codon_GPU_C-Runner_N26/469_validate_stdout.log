@@ -1,0 +1,107 @@
+
+======================================================
+469: static   (line, set before the run: all HARD and N26 / default <= 1.03 in the N=21 cells)
+======================================================
+OK    file_present[469_kernel_maxd16.cu]
+OK    file_present[469Py_kernel_maxd16_final.py]
+OK    file_present[469_ref_dfs.c]
+OK    file_present[469_plain_count.c]
+OK    file_present[469_gen_sample.py]
+OK    file_present[469_sched_sort.py]
+OK    file_present[469_run26.sh]
+OK    file_present[rev386_validation_helpers.py]
+OK    source_rev_tag_is_469
+OK    source_table_entries (depth <= 17 -> ./469_kernel_maxd16, 18 -> ./469_kernel_n26)
+OK    py_N26_keeps_7_preset_queens
+OK    py_N26_input_names (d18only_469, MAXDEPTH=18, 469_sched_sort.py)
+OK    py_preset_rule_present (preset_queens_for_sc, used by both generators)
+OK    cu_refuses_functions_8_to_11 (GPU program and CPU harness)
+OK    py_default_shape_is_1120
+OK    py_revision_note_present
+OK    cu_header_note_and_switch (QMRV_N26 0 is the default)
+OK    cu_default_search_text_is_468s (sha b92451e82687d6c4)
+OK    cu_N26_search_text (sha bd50cbe2c98b591a: 468's with 19 for 18)
+OK    logdir_created[469_validate_20261216_151832]
+
+======================================================
+Building
+======================================================
+OK    nvcc_build[469_kernel_maxd16]
+OK    nvcc_build[469_kernel_n26]
+OK    S9_default_build_is_468s_kernel (sha de5a076e63289e1c, real 616; 96 bytes stack frame, 0 bytes spill stores, Used 48 registers)
+OK    S11_N26_build_as_counted (sha e114f6f974d1d1f6, real 616; 104 bytes stack frame, 0 bytes spill stores, Used 48 registers)
+OK    gcc_builds (the kernel's CPU harness: default and N26; 469_ref_dfs; 469_plain_count)
+OK    CB_codon_build[469Py_kernel_maxd16_final]
+
+======================================================
+R26 (CPU): N = 26 records -- the plain count, the reference and the N26 build of the kernel, a record
+======================================================
+OK    R26_records_made (83 records: one for each of the 23 function ids N = 26 has, 2 from each of the 10 start constellations with more preset queens, 40 spread over 20 others; the bytes plain Python made off the machine)
+OK    P5_kernel_refuses_a_record_of_the_functions_8_to_11 (rc 4)
+OK    R26_default_build_refuses_N26 (rc 3: N <= 25 keeps its own binary)
+OK    R26_rowscan (min_rows=17 max_rows=19 max_pos=20)
+INFO  R26: running: the plain count and the reference (48 threads each, one after the other) and the kernel's CPU harness (48 processes), 83 records; about 25 minutes on 8 vCPU, 6 on 48
+OK    R26_plain_count_equals_the_reference_per_record (83 records, total_sum=7839283878)
+OK    R26_kernel_N26_build_equals_the_reference_per_record (83 records of N = 26, 17 .. 19 rows; total_sum=7839283878; results sha 3158b03153a952ce; trips 22985827503; 255 s)
+
+======================================================
+G: ./469Py_kernel_maxd16_final -g 21 22   (the .py's path, the default binary; builds the N=21 / 22 inputs when they are missing)
+======================================================
+      21:      314666222712                0          0:00:22.597    ok
+      22:     2691008701644                0          0:03:14.590    ok
+OK    G21 [-g, ./469_kernel_maxd16] kernel_ms=20356.914 (0:00:20.4) total_sum=314666222712 MATCH, 96 B = 0.9967 x 468's 20424.611 on NQ_CRunner (SM 1710.0 MHz: 1710:100%; 271.7 W, 47 C)
+OK    G21_results_are_production_s (sha aaee8e89)
+OK    G22 [-g, ./469_kernel_maxd16] kernel_ms=173362.453 (0:02:53.4) total_sum=2691008701644 MATCH, 96 B = 0.9994 x 468's 173459.422 on NQ_CRunner (SM 1710.0 MHz: 1710:100%; 281.9 W, 61 C)
+OK    G22_results_are_production_s (sha 756cffdf)
+OK    input_located[N=21] ./constellations_N21_6.bin.soa_ref_361.bin.maxd14only_363.bin.sched394f.bin
+OK    input_located[N=22] ./constellations_N22_7.bin.soa_ref_361.bin.maxd14only_363.bin.sched394f.bin
+
+======================================================
+T / RS / SS (CPU): the N26 build against the default on N = 21 .. 25; the gate; the sorter
+======================================================
+OK    T[N=21] the N26 build == the default: a record's result and every counter (507 records, trips 252771554 = 468's T step)
+OK    T[N=22] the N26 build == the default: a record's result and every counter (479 records, trips 151233425 = 468's T step)
+OK    T[N=23] the N26 build == the default: a record's result and every counter (295 records, trips 515644350 = 468's T step)
+OK    T[N=24] the N26 build == the default: a record's result and every counter (167 records, trips 1715433937 = 468's T step)
+OK    T[N=25] the N26 build == the default: a record's result and every counter (65 records, trips 4579694816 = 468's T step)
+OK    RS_rowscan_N21_with_the_N26_build (records=2025282, max_rows=15 max_pos=16)
+OK    SS[N=21] 469_sched_sort.py == 394f's sched file, byte for byte (records=2025282)
+OK    SS[N=22] 469_sched_sort.py == 394f's sched file, byte for byte (records=28719035)
+
+======================================================
+K26 (GPU): ./469_kernel_n26 on the R26 records -- the reference's count for every record   (about 10 minutes: one thread a record)
+======================================================
+OK    K26_gpu_N26_binary_equals_the_reference_and_the_plain_count_per_record (83 records, total_sum=7839283878, 104 B; kernel_ms=578778.312)
+
+======================================================
+GPU: two warm-up runs (not read), then the N=21 cells D N N D   (D = the default = 468's kernel, N = ./469_kernel_n26)
+======================================================
+OK    cell_W21a [N=21, D, 96 B] kernel_ms=20373.674 (0:00:20.4) MATCH, the -g run's results.bin (SM 1710.0 MHz: 1710:100%; 270.5 W, 48 C)
+OK    cell_W21b [N=21, D, 96 B] kernel_ms=20343.893 (0:00:20.3) MATCH, the -g run's results.bin (SM 1710.0 MHz: 1710:100%; 271.8 W, 55 C)
+OK    cell_21_D1 [N=21, D, 96 B] kernel_ms=20398.049 (0:00:20.4) MATCH, the -g run's results.bin (SM 1710.0 MHz: 1710:100%; 274.8 W, 59 C)
+OK    cell_21_N1 [N=21, N, 104 B] kernel_ms=20388.039 (0:00:20.4) MATCH, the -g run's results.bin (SM 1710.0 MHz: 1710:100%; 279.5 W, 62 C)
+OK    cell_21_N2 [N=21, N, 104 B] kernel_ms=20405.770 (0:00:20.4) MATCH, the -g run's results.bin (SM 1710.0 MHz: 1710:100%; 280.0 W, 63 C)
+OK    cell_21_D2 [N=21, D, 96 B] kernel_ms=20385.598 (0:00:20.4) MATCH, the -g run's results.bin (SM 1710.0 MHz: 1710:100%; 280.8 W, 64 C)
+INFO  N21: D 20391.823 ms (the two: 20398.049, 20385.598; the warm-ups 20373.674, 20343.893)   N 20396.905 ms (the two: 20388.039, 20405.770)
+INFO  N21_N26_over_default: 1.0002   (the same instructions; a thread's block 104 B for 96 B)
+OK    P_N21_cells_in_band (1.0002, registered 0.99 .. 1.02)
+
+======================================================
+C22: bash 469_run26.sh -- N=22 in 4 chunks on 4 GPU(s) with ./469_kernel_n26
+======================================================
+      [chunk-done] 2026-12-16T15:44:53+09:00 chunk=0 gpu=0 rc=0 kernel_ms=38707.074 (0:00:38) total_sum=463235591540
+      [chunk-done] 2026-12-16T15:44:53+09:00 chunk=3 gpu=3 rc=0 kernel_ms=32569.398 (0:00:32) total_sum=440923685220
+      [chunk-done] 2026-12-16T15:45:06+09:00 chunk=2 gpu=2 rc=0 kernel_ms=47912.371 (0:00:47) total_sum=831646631004
+      [chunk-done] 2026-12-16T15:45:13+09:00 chunk=1 gpu=1 rc=0 kernel_ms=56006.762 (0:00:56) total_sum=955202793880
+      INFO  TIMING: sum_kernel_ms=175195.6 (0:02:55) chunks=4 shortest=32569.4 longest=56006.8 wall_s=60
+OK    C22_chunked_run [N=22, 4 chunks, 4 GPU(s), ./469_kernel_n26] the oracle, and the joined results are the single run's results.bin; sum of the chunks' kernel_ms 175195.6 = 1.0106 x the single run of the default (173362.453)
+
+======================================================
+Verdict   (line: all HARD and N26 / default <= 1.03 in the N=21 cells)
+======================================================
+INFO  N26_projection: N=25 took 126,647,104 ms on NQ_CRunner (17.43 M solutions a ms); N=26 has 10.108 x the solutions; x 1.0002 for the block: about 356 GPU-hours = 14.8 days on 1 GPU, 3.7 days on the 4 GPU(s) here (GPU 0 here ran N=21 at 0.9967 x NQ_CRunner's time)
+INFO  RULE_MET: N = 26 runs with ./469_kernel_n26. Next: bash 469_build_input26.sh, then bash 469_run26.sh
+tarball: 469_validate_20261216_151832.tar.gz
+
+===== 469 summary =====
+OK=55  FAIL=0

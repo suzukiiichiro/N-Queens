@@ -1,0 +1,40 @@
+OK    cgroup_wrapper_available (--user, MemoryMax=100G, RAM 186 GB)
+OK    file_present[469Py_kernel_maxd16_final.py]
+OK    file_present[469_kernel_maxd16.cu]
+OK    file_present[413_filter_maxd16_only.py]
+OK    file_present[469_sched_sort.py]
+OK    file_present[469_gen_sample.py]
+OK    file_present[rev386_validation_helpers.py]
+OK    py_is_469
+OK    disk_free_244G
+OK    py_binary[469Py_kernel_maxd16_final]
+OK    cpu_binary[469_kernel_n26_cpu] (-DQMRV_N26=1)
+[stream-cache-only] N=26 preset_queens=7 records=142647042 bin=constellations_N26_7.bin valid=1
+26:                 0                0          0:02:10.066    stream-cache-only
+OK    N26a_preset_queens_7
+OK    N26a_stream_present (2282352672 B, done=142647042)
+[maxd-check-done] N=26 src_bin=constellations_N26_7.bin records=142647042 required_maxd=18 selected_maxd=18
+OK    N26b_required_maxd_18 (records=142647042)
+OK    N26b_records_are_the_stream_s
+OK    N26b_records_as_counted_off_the_machine (142647042)
+[soa-ref-dump-done] N=26 src_bin=constellations_N26_7.bin records=142647042 out=constellations_N26_7.bin.soa_ref_361.bin checksum_u64=18156105137383098
+OK    N26c_dump_records_142647042
+[filter-done] records_in=142647042 records_kept(depth<=18)=142647042 records_dropped=0 max_depth=18 distinct_schedules=2064 out=constellations_N26_7.bin.soa_ref_361.bin.d18only_469.bin
+[filter-depth-histogram] 16:500656 17:457631 18:141688755
+OK    N26d_filtered_records_142647042 (every record kept)
+INFO  N26c_dump: removed (CLEAN_DUMP=1; the filtered file has every record)
+[permute-done] mode=sched seed=- records=142647042 raw_adjacent_pairs_kept=142618634 (100.0%) checksum_records=142647042 checksum_fieldsums=5060112645906707/4201496993811769/7555581678806969/21574719926/1216143101100130/60620485738014/1135089996 out=constellat
+OK    N26e_sched_records_142647042 (constellations_N26_7.bin.soa_ref_361.bin.d18only_469.bin.sched394f.bin)
+[rowscan-done] N=26 records=142647042 searched=142647042 immediate=0 min_rows=17 max_rows=19 max_pos=20 rows_overflow=0 cover_exceeds_rows=0 rows_lt_2=0 table_ne_masks=0 verdict=OK
+OK    N26f_rowscan_every_record (min_rows=17 max_rows=19 max_pos=20)
+[gen-sample] runs: 11
+[member-done] python_records=1769174 distinct=1268116 missing=0 found_more_often=493 verdict=OK
+[p5-done] records=142647042 function_8_to_11=0 verdict=OK
+OK    N26g_python_made_records_are_in_the_input (python_records=1769174)
+OK    N26g_no_record_of_the_functions_8_to_11 (all 142647042 records)
+INFO  N26_input_ready: records=142647042 required_maxd=18 sched=constellations_N26_7.bin.soa_ref_361.bin.d18only_469.bin.sched394f.bin sha=5ee329187b1e9d8c disk_free_now=234G
+INFO  next: bash 469_run26.sh   (RECORDS=142647042 for a machine without the input: SUM_ONLY)
+
+===== 469_input26 summary =====
+OK=22  FAIL=0
+tarball: 469_input26_20261216_154907.tar.gz

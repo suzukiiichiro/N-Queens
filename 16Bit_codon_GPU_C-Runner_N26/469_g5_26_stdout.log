@@ -1,0 +1,623 @@
+
+======================================================
+469: N = 5 .. 26 in one go
+======================================================
+OK    file_present[./469Py_kernel_maxd16_final]
+OK    file_present[./469_kernel_maxd16]
+OK    file_present[./469_kernel_n26]
+OK    file_present[469_run26.sh]
+OK    runner_is_r3 (keeps its wall clock over a resume)
+OK    kernels_are_469s (default de5a076e63289e1c = 468's, N26 e114f6f974d1d1f6)
+OK    input_located[N=23] ../15Bit_codon_GPU_C-Runner/constellations_N23_7.bin.soa_ref_361.bin.maxd16only_413.bin.sched394f.bin (44271796 records)
+OK    input_located[N=24] ../15Bit_codon_GPU_C-Runner/constellations_N24_7.bin.soa_ref_361.bin.d16only_415.bin.sched394f.bin (66737631 records)
+OK    input_located[N=25] ../15Bit_codon_GPU_C-Runner/constellations_N25_7.bin.soa_ref_361.bin.d17only_417.bin.sched394f.bin (98138478 records)
+OK    input_located[N=26] ./constellations_N26_7.bin.soa_ref_361.bin.d18only_469.bin.sched394f.bin (142647042 records)
+OK    gpu_empty_before (4 GPU(s))
+
+======================================================
+N = 5 .. 22: ./469Py_kernel_maxd16_final -g 5 22   (GPU 0)
+======================================================
+GPU mode selected
+ N:             Total           Unique         hh:mm:ss.ms
+ 5:                10                0          0:00:00.000
+ 6:                 4                0          0:00:00.014    ok
+ 7:                40                0          0:00:00.007    ok
+ 8:                92                0          0:00:00.006    ok
+ 9:               352                0          0:00:00.007    ok
+10:               724                0          0:00:00.008    ok
+11:              2680                0          0:00:00.009    ok
+12:             14200                0          0:00:00.009    ok
+13:             73712                0          0:00:00.016    ok
+14:            365596                0          0:00:00.022    ok
+15:           2279184                0          0:00:00.032    ok
+16:          14772512                0          0:00:00.058    ok
+17:          95815104                0          0:00:00.152    ok
+18:         666090624                0          0:00:01.108    ok
+19:        4968057848                0          0:00:01.742    ok
+20:       39029188884                0          0:00:04.243    ok
+21:      314666222712                0          0:00:22.390    ok
+22:     2691008701644                0          0:03:14.064    ok
+OK    g_5_22: 17 rows ok (N = 5 has no known total in the .py's table)
+INFO  N=19: kernel_ms=366.730
+INFO  N=20: kernel_ms=2651.409
+INFO  N=21: kernel_ms=20413.572
+INFO  N=22: kernel_ms=173358.078
+
+======================================================
+N = 23: bash 469_run26.sh   (16 chunks, 4 GPU(s), ./469_kernel_maxd16)
+======================================================
+OK    logdir[469_g5_26_logs/N23] (the same directory again = resume)
+INFO  resume: 0 of 16 own chunks already done in 469_g5_26_logs/N23
+[chunk-start] 2026-12-16T17:06:54+09:00 chunk=0 gpu=0 records=2766987 (from record 0)
+[chunk-start] 2026-12-16T17:06:56+09:00 chunk=1 gpu=1 records=2766987 (from record 2766987)
+[chunk-start] 2026-12-16T17:06:58+09:00 chunk=2 gpu=2 records=2766987 (from record 5533974)
+[chunk-start] 2026-12-16T17:07:00+09:00 chunk=3 gpu=3 records=2766988 (from record 8300961)
+[chunk-done] 2026-12-16T17:08:02+09:00 chunk=0 gpu=0 rc=0 kernel_ms=67835.430 (0:01:07) total_sum=685067444448
+[progress] records 2766987 / 44271796 (6.2%)  kernel time so far 0.0 h  left about 0.3 GPU-h = 0.1 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:08:03+09:00 chunk=4 gpu=0 records=2766987 (from record 11067949)
+[chunk-done] 2026-12-16T17:08:11+09:00 chunk=2 gpu=2 rc=0 kernel_ms=72727.234 (0:01:12) total_sum=841181365832
+[progress] records 5533974 / 44271796 (12.5%)  kernel time so far 0.0 h  left about 0.3 GPU-h = 0.1 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:08:11+09:00 chunk=5 gpu=2 records=2766987 (from record 13834936)
+[chunk-done] 2026-12-16T17:08:26+09:00 chunk=1 gpu=1 rc=0 kernel_ms=89655.406 (0:01:29) total_sum=1231187646208
+[progress] records 8300961 / 44271796 (18.7%)  kernel time so far 0.1 h  left about 0.3 GPU-h = 0.1 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:08:26+09:00 chunk=6 gpu=1 records=2766987 (from record 16601923)
+[chunk-done] 2026-12-16T17:08:49+09:00 chunk=3 gpu=3 rc=0 kernel_ms=108588.547 (0:01:48) total_sum=1484287395288
+[progress] records 11067949 / 44271796 (25.0%)  kernel time so far 0.1 h  left about 0.3 GPU-h = 0.1 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:08:49+09:00 chunk=7 gpu=3 records=2766988 (from record 19368910)
+[chunk-done] 2026-12-16T17:10:06+09:00 chunk=4 gpu=0 rc=0 kernel_ms=122770.227 (0:02:02) total_sum=1959306803752
+[progress] records 13834936 / 44271796 (31.2%)  kernel time so far 0.1 h  left about 0.3 GPU-h = 0.1 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:10:06+09:00 chunk=8 gpu=0 records=2766987 (from record 22135898)
+[chunk-done] 2026-12-16T17:10:24+09:00 chunk=5 gpu=2 rc=0 kernel_ms=131813.766 (0:02:11) total_sum=2375820932008
+[progress] records 16601923 / 44271796 (37.5%)  kernel time so far 0.2 h  left about 0.3 GPU-h = 0.1 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:10:24+09:00 chunk=9 gpu=2 records=2766987 (from record 24902885)
+[chunk-done] 2026-12-16T17:10:34+09:00 chunk=6 gpu=1 rc=0 kernel_ms=126696.797 (0:02:06) total_sum=2262472371440
+[progress] records 19368910 / 44271796 (43.7%)  kernel time so far 0.2 h  left about 0.3 GPU-h = 0.1 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:10:34+09:00 chunk=10 gpu=1 records=2766987 (from record 27669872)
+[chunk-done] 2026-12-16T17:10:50+09:00 chunk=7 gpu=3 rc=0 kernel_ms=119784.484 (0:01:59) total_sum=2114882340288
+[progress] records 22135898 / 44271796 (50.0%)  kernel time so far 0.2 h  left about 0.2 GPU-h = 0.1 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:10:50+09:00 chunk=11 gpu=3 records=2766988 (from record 30436859)
+[chunk-done] 2026-12-16T17:12:02+09:00 chunk=8 gpu=0 rc=0 kernel_ms=114574.992 (0:01:54) total_sum=2027117850800
+[progress] records 24902885 / 44271796 (56.2%)  kernel time so far 0.3 h  left about 0.2 GPU-h = 0.1 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:12:02+09:00 chunk=12 gpu=0 records=2766987 (from record 33203847)
+[chunk-done] 2026-12-16T17:12:13+09:00 chunk=9 gpu=2 rc=0 kernel_ms=107614.930 (0:01:47) total_sum=1894967198696
+[progress] records 27669872 / 44271796 (62.5%)  kernel time so far 0.3 h  left about 0.2 GPU-h = 0.0 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:12:13+09:00 chunk=13 gpu=2 records=2766987 (from record 35970834)
+[chunk-done] 2026-12-16T17:12:17+09:00 chunk=10 gpu=1 rc=0 kernel_ms=101797.680 (0:01:41) total_sum=1829182164904
+[progress] records 30436859 / 44271796 (68.7%)  kernel time so far 0.3 h  left about 0.1 GPU-h = 0.0 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:12:17+09:00 chunk=14 gpu=1 records=2766987 (from record 38737821)
+[chunk-done] 2026-12-16T17:12:29+09:00 chunk=11 gpu=3 rc=0 kernel_ms=98065.383 (0:01:38) total_sum=1670822349080
+[progress] records 33203847 / 44271796 (75.0%)  kernel time so far 0.4 h  left about 0.1 GPU-h = 0.0 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:12:30+09:00 chunk=15 gpu=3 records=2766988 (from record 41504808)
+[chunk-done] 2026-12-16T17:13:24+09:00 chunk=14 gpu=1 rc=0 kernel_ms=66383.406 (0:01:06) total_sum=869487200824
+[progress] records 38737822 / 44271796 (87.5%)  kernel time so far 0.4 h  left about 0.1 GPU-h = 0.0 h on 4 GPU(s), by records
+[chunk-done] 2026-12-16T17:13:24+09:00 chunk=15 gpu=3 rc=0 kernel_ms=54238.594 (0:00:54) total_sum=617744949016
+[progress] records 38737822 / 44271796 (87.5%)  kernel time so far 0.4 h  left about 0.1 GPU-h = 0.0 h on 4 GPU(s), by records
+[chunk-done] 2026-12-16T17:13:27+09:00 chunk=12 gpu=0 rc=0 kernel_ms=83983.820 (0:01:23) total_sum=1288296585768
+[progress] records 41504809 / 44271796 (93.8%)  kernel time so far 0.4 h  left about 0.0 GPU-h = 0.0 h on 4 GPU(s), by records
+[chunk-done] 2026-12-16T17:13:29+09:00 chunk=13 gpu=2 rc=0 kernel_ms=74482.125 (0:01:14) total_sum=1082113086088
+[progress] records 44271796 / 44271796 (100.0%)  kernel time so far 0.4 h  left about 0.0 GPU-h = 0.0 h on 4 GPU(s), by records
+OK    oracle_MATCH (the sum of the chunk totals) total_sum=24233937684440
+OK    oracle_MATCH (the sum over the joined results) total_sum=24233937684440
+OK    results_are_the_single_run_s (sha b56eeda5)
+INFO  clk_gpu0: sm_mean=1708.2 sm_min=1695 temp_max=70C power_mean=295W (loaded samples)
+INFO  clk_gpu1: sm_mean=1702.1 sm_min=1680 temp_max=67C power_mean=293W (loaded samples)
+INFO  clk_gpu2: sm_mean=1710.0 sm_min=1710 temp_max=66C power_mean=281W (loaded samples)
+INFO  clk_gpu3: sm_mean=1710.0 sm_min=1710 temp_max=66C power_mean=280W (loaded samples)
+INFO  TIMING: sum_kernel_ms=1541012.8 (0:25:41) chunks=16 shortest=54238.6 longest=131813.8 wall_s=396
+23:    24233937684440                0          0:06:36.000    ok
+OK    N=23 total=24233937684440 == the known total; wall 0:06:36.000 on 4 GPU(s); single-GPU equivalent 0:25:41.013
+
+======================================================
+N = 24: bash 469_run26.sh   (32 chunks, 4 GPU(s), ./469_kernel_maxd16)
+======================================================
+OK    logdir[469_g5_26_logs/N24] (the same directory again = resume)
+INFO  resume: 0 of 32 own chunks already done in 469_g5_26_logs/N24
+[chunk-start] 2026-12-16T17:13:35+09:00 chunk=0 gpu=0 records=2085550 (from record 0)
+[chunk-start] 2026-12-16T17:13:37+09:00 chunk=1 gpu=1 records=2085551 (from record 2085550)
+[chunk-start] 2026-12-16T17:13:39+09:00 chunk=2 gpu=2 records=2085551 (from record 4171101)
+[chunk-start] 2026-12-16T17:13:41+09:00 chunk=3 gpu=3 records=2085551 (from record 6256652)
+[chunk-done] 2026-12-16T17:18:16+09:00 chunk=0 gpu=0 rc=0 kernel_ms=280398.031 (0:04:40) total_sum=2726627655336
+[progress] records 2085550 / 66737631 (3.1%)  kernel time so far 0.1 h  left about 2.4 GPU-h = 0.6 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:18:16+09:00 chunk=4 gpu=0 records=2085551 (from record 8342203)
+[chunk-done] 2026-12-16T17:18:48+09:00 chunk=1 gpu=1 rc=0 kernel_ms=310594.719 (0:05:10) total_sum=3431152356552
+[progress] records 4171101 / 66737631 (6.2%)  kernel time so far 0.2 h  left about 2.5 GPU-h = 0.6 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:18:49+09:00 chunk=5 gpu=1 records=2085551 (from record 10427754)
+[chunk-done] 2026-12-16T17:20:36+09:00 chunk=2 gpu=2 rc=0 kernel_ms=416161.062 (0:06:56) total_sum=5693849273240
+[progress] records 6256652 / 66737631 (9.4%)  kernel time so far 0.3 h  left about 2.7 GPU-h = 0.7 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:20:36+09:00 chunk=6 gpu=2 records=2085551 (from record 12513305)
+[chunk-done] 2026-12-16T17:20:39+09:00 chunk=3 gpu=3 rc=0 kernel_ms=416886.594 (0:06:56) total_sum=6417202942312
+[progress] records 8342203 / 66737631 (12.5%)  kernel time so far 0.4 h  left about 2.8 GPU-h = 0.7 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:20:39+09:00 chunk=7 gpu=3 records=2085551 (from record 14598856)
+[chunk-done] 2026-12-16T17:22:52+09:00 chunk=4 gpu=0 rc=0 kernel_ms=274688.062 (0:04:34) total_sum=3787480348720
+[progress] records 10427754 / 66737631 (15.6%)  kernel time so far 0.5 h  left about 2.5 GPU-h = 0.6 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:22:52+09:00 chunk=8 gpu=0 records=2085551 (from record 16684407)
+[chunk-done] 2026-12-16T17:24:52+09:00 chunk=5 gpu=1 rc=0 kernel_ms=362500.062 (0:06:02) total_sum=3733141397128
+[progress] records 12513305 / 66737631 (18.7%)  kernel time so far 0.6 h  left about 2.5 GPU-h = 0.6 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:24:52+09:00 chunk=9 gpu=1 records=2085551 (from record 18769958)
+[chunk-done] 2026-12-16T17:28:37+09:00 chunk=6 gpu=2 rc=0 kernel_ms=479652.344 (0:07:59) total_sum=6318266678728
+[progress] records 14598856 / 66737631 (21.9%)  kernel time so far 0.7 h  left about 2.5 GPU-h = 0.6 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:28:37+09:00 chunk=10 gpu=2 records=2085551 (from record 20855509)
+[chunk-done] 2026-12-16T17:29:27+09:00 chunk=7 gpu=3 rc=0 kernel_ms=527012.062 (0:08:47) total_sum=8006660789272
+[progress] records 16684407 / 66737631 (25.0%)  kernel time so far 0.9 h  left about 2.6 GPU-h = 0.6 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:29:27+09:00 chunk=11 gpu=3 records=2085551 (from record 22941060)
+[chunk-done] 2026-12-16T17:31:59+09:00 chunk=8 gpu=0 rc=0 kernel_ms=545985.188 (0:09:05) total_sum=8853153264128
+[progress] records 18769958 / 66737631 (28.1%)  kernel time so far 1.0 h  left about 2.6 GPU-h = 0.6 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:31:59+09:00 chunk=12 gpu=0 records=2085551 (from record 25026611)
+[chunk-done] 2026-12-16T17:34:23+09:00 chunk=9 gpu=1 rc=0 kernel_ms=570069.938 (0:09:30) total_sum=9812128594208
+[progress] records 20855509 / 66737631 (31.2%)  kernel time so far 1.2 h  left about 2.6 GPU-h = 0.6 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:34:23+09:00 chunk=13 gpu=1 records=2085551 (from record 27112162)
+[chunk-done] 2026-12-16T17:38:04+09:00 chunk=11 gpu=3 rc=0 kernel_ms=516427.719 (0:08:36) total_sum=8526618324456
+[progress] records 22941060 / 66737631 (34.4%)  kernel time so far 1.3 h  left about 2.5 GPU-h = 0.6 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:38:05+09:00 chunk=14 gpu=3 records=2085551 (from record 29197713)
+[chunk-done] 2026-12-16T17:39:05+09:00 chunk=10 gpu=2 rc=0 kernel_ms=627810.938 (0:10:27) total_sum=11723528685808
+[progress] records 25026611 / 66737631 (37.5%)  kernel time so far 1.5 h  left about 2.5 GPU-h = 0.6 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:39:06+09:00 chunk=15 gpu=2 records=2085551 (from record 31283264)
+[chunk-done] 2026-12-16T17:42:06+09:00 chunk=12 gpu=0 rc=0 kernel_ms=606104.625 (0:10:06) total_sum=11989952996232
+[progress] records 27112162 / 66737631 (40.6%)  kernel time so far 1.6 h  left about 2.4 GPU-h = 0.6 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:42:06+09:00 chunk=16 gpu=0 records=2085551 (from record 33368815)
+[chunk-done] 2026-12-16T17:43:17+09:00 chunk=13 gpu=1 rc=0 kernel_ms=533334.250 (0:08:53) total_sum=9230888221312
+[progress] records 29197713 / 66737631 (43.7%)  kernel time so far 1.8 h  left about 2.3 GPU-h = 0.6 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:43:18+09:00 chunk=17 gpu=1 records=2085551 (from record 35454366)
+[chunk-done] 2026-12-16T17:47:27+09:00 chunk=15 gpu=2 rc=0 kernel_ms=500449.281 (0:08:20) total_sum=8507141196032
+[progress] records 31283264 / 66737631 (46.9%)  kernel time so far 1.9 h  left about 2.2 GPU-h = 0.5 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:47:27+09:00 chunk=18 gpu=2 records=2085551 (from record 37539917)
+[chunk-done] 2026-12-16T17:48:04+09:00 chunk=14 gpu=3 rc=0 kernel_ms=598389.938 (0:09:58) total_sum=12143940459564
+[progress] records 33368815 / 66737631 (50.0%)  kernel time so far 2.1 h  left about 2.1 GPU-h = 0.5 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:48:04+09:00 chunk=19 gpu=3 records=2085551 (from record 39625468)
+[chunk-done] 2026-12-16T17:51:08+09:00 chunk=17 gpu=1 rc=0 kernel_ms=469648.594 (0:07:49) total_sum=7991597193480
+[progress] records 35454366 / 66737631 (53.1%)  kernel time so far 2.2 h  left about 2.0 GPU-h = 0.5 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:51:09+09:00 chunk=20 gpu=1 records=2085551 (from record 41711019)
+[chunk-done] 2026-12-16T17:51:49+09:00 chunk=16 gpu=0 rc=0 kernel_ms=581794.250 (0:09:41) total_sum=11758267894692
+[progress] records 37539917 / 66737631 (56.2%)  kernel time so far 2.4 h  left about 1.9 GPU-h = 0.5 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:51:49+09:00 chunk=21 gpu=0 records=2085551 (from record 43796570)
+[chunk-done] 2026-12-16T17:55:45+09:00 chunk=19 gpu=3 rc=0 kernel_ms=460793.812 (0:07:40) total_sum=8600915312840
+[progress] records 39625468 / 66737631 (59.4%)  kernel time so far 2.5 h  left about 1.7 GPU-h = 0.4 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:55:46+09:00 chunk=22 gpu=3 records=2085551 (from record 45882121)
+[chunk-done] 2026-12-16T17:56:28+09:00 chunk=18 gpu=2 rc=0 kernel_ms=539777.938 (0:08:59) total_sum=10321742307624
+[progress] records 41711019 / 66737631 (62.5%)  kernel time so far 2.7 h  left about 1.6 GPU-h = 0.4 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:56:28+09:00 chunk=23 gpu=2 records=2085551 (from record 47967672)
+[chunk-done] 2026-12-16T17:59:06+09:00 chunk=20 gpu=1 rc=0 kernel_ms=476503.031 (0:07:56) total_sum=8154041585164
+[progress] records 43796570 / 66737631 (65.6%)  kernel time so far 2.8 h  left about 1.5 GPU-h = 0.4 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:59:06+09:00 chunk=24 gpu=1 records=2085551 (from record 50053223)
+[chunk-done] 2026-12-16T17:59:53+09:00 chunk=21 gpu=0 rc=0 kernel_ms=483426.344 (0:08:03) total_sum=9386463429832
+[progress] records 45882121 / 66737631 (68.7%)  kernel time so far 2.9 h  left about 1.3 GPU-h = 0.3 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T17:59:54+09:00 chunk=25 gpu=0 records=2085551 (from record 52138774)
+[chunk-done] 2026-12-16T18:02:19+09:00 chunk=22 gpu=3 rc=0 kernel_ms=392530.438 (0:06:32) total_sum=6102221663480
+[progress] records 47967672 / 66737631 (71.9%)  kernel time so far 3.0 h  left about 1.2 GPU-h = 0.3 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T18:02:20+09:00 chunk=26 gpu=3 records=2085551 (from record 54224325)
+[chunk-done] 2026-12-16T18:03:56+09:00 chunk=23 gpu=2 rc=0 kernel_ms=446717.031 (0:07:26) total_sum=7865620869536
+[progress] records 50053223 / 66737631 (75.0%)  kernel time so far 3.2 h  left about 1.1 GPU-h = 0.3 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T18:03:56+09:00 chunk=27 gpu=2 records=2085551 (from record 56309876)
+[chunk-done] 2026-12-16T18:05:20+09:00 chunk=24 gpu=1 rc=0 kernel_ms=373039.688 (0:06:13) total_sum=6601848324496
+[progress] records 52138774 / 66737631 (78.1%)  kernel time so far 3.3 h  left about 0.9 GPU-h = 0.2 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T18:05:21+09:00 chunk=28 gpu=1 records=2085551 (from record 58395427)
+[chunk-done] 2026-12-16T18:06:07+09:00 chunk=25 gpu=0 rc=0 kernel_ms=372571.750 (0:06:12) total_sum=5477600187948
+[progress] records 54224325 / 66737631 (81.2%)  kernel time so far 3.4 h  left about 0.8 GPU-h = 0.2 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T18:06:08+09:00 chunk=29 gpu=0 records=2085551 (from record 60480978)
+[chunk-done] 2026-12-16T18:08:26+09:00 chunk=26 gpu=3 rc=0 kernel_ms=365558.469 (0:06:05) total_sum=6341097579656
+[progress] records 56309876 / 66737631 (84.4%)  kernel time so far 3.5 h  left about 0.6 GPU-h = 0.2 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T18:08:27+09:00 chunk=30 gpu=3 records=2085551 (from record 62566529)
+[chunk-done] 2026-12-16T18:08:58+09:00 chunk=27 gpu=2 rc=0 kernel_ms=301549.719 (0:05:01) total_sum=3982869482096
+[progress] records 58395427 / 66737631 (87.5%)  kernel time so far 3.6 h  left about 0.5 GPU-h = 0.1 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T18:08:59+09:00 chunk=31 gpu=2 records=2085551 (from record 64652080)
+[chunk-done] 2026-12-16T18:10:27+09:00 chunk=29 gpu=0 rc=0 kernel_ms=258543.484 (0:04:18) total_sum=3088253821456
+[progress] records 60480978 / 66737631 (90.6%)  kernel time so far 3.6 h  left about 0.4 GPU-h = 0.1 h on 4 GPU(s), by records
+[chunk-done] 2026-12-16T18:10:56+09:00 chunk=28 gpu=1 rc=0 kernel_ms=335133.719 (0:05:35) total_sum=5127024054952
+[progress] records 62566529 / 66737631 (93.7%)  kernel time so far 3.7 h  left about 0.2 GPU-h = 0.1 h on 4 GPU(s), by records
+[chunk-done] 2026-12-16T18:12:46+09:00 chunk=31 gpu=2 rc=0 kernel_ms=225826.047 (0:03:45) total_sum=2324232552208
+[progress] records 64652080 / 66737631 (96.9%)  kernel time so far 3.8 h  left about 0.1 GPU-h = 0.0 h on 4 GPU(s), by records
+[chunk-done] 2026-12-16T18:12:49+09:00 chunk=30 gpu=3 rc=0 kernel_ms=261949.328 (0:04:21) total_sum=3488642531248
+[progress] records 66737631 / 66737631 (100.0%)  kernel time so far 3.9 h  left about 0.0 GPU-h = 0.0 h on 4 GPU(s), by records
+OK    oracle_MATCH (the sum of the chunk totals) total_sum=227514171973736
+OK    oracle_MATCH (the sum over the joined results) total_sum=227514171973736
+INFO  clk_gpu0: sm_mean=1710.0 sm_min=1695 temp_max=70C power_mean=289W (loaded samples)
+INFO  clk_gpu1: sm_mean=1704.7 sm_min=1680 temp_max=67C power_mean=295W (loaded samples)
+INFO  clk_gpu2: sm_mean=1710.0 sm_min=1710 temp_max=65C power_mean=277W (loaded samples)
+INFO  clk_gpu3: sm_mean=1710.0 sm_min=1710 temp_max=66C power_mean=277W (loaded samples)
+INFO  TIMING: sum_kernel_ms=13911828.5 (3:51:51) chunks=32 shortest=225826.0 longest=627810.9 wall_s=3555
+24:   227514171973736                0          0:59:15.000    ok
+OK    N=24 total=227514171973736 == the known total; wall 0:59:15.000 on 4 GPU(s); single-GPU equivalent 3:51:51.828
+
+======================================================
+N = 25: bash 469_run26.sh   (48 chunks, 4 GPU(s), ./469_kernel_maxd16)
+======================================================
+OK    logdir[469_g5_26_logs/N25] (the same directory again = resume)
+INFO  resume: 0 of 48 own chunks already done in 469_g5_26_logs/N25
+[chunk-start] 2026-12-16T18:12:59+09:00 chunk=0 gpu=0 records=2044551 (from record 0)
+[chunk-start] 2026-12-16T18:13:01+09:00 chunk=1 gpu=1 records=2044552 (from record 2044551)
+[chunk-start] 2026-12-16T18:13:03+09:00 chunk=2 gpu=2 records=2044551 (from record 4089103)
+[chunk-start] 2026-12-16T18:13:05+09:00 chunk=3 gpu=3 records=2044552 (from record 6133654)
+[chunk-done] 2026-12-16T18:37:57+09:00 chunk=0 gpu=0 rc=0 kernel_ms=1498156.000 (0:24:58) total_sum=13441738122936
+[progress] records 2044551 / 98138478 (2.1%)  kernel time so far 0.4 h  left about 19.6 GPU-h = 4.9 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T18:37:58+09:00 chunk=4 gpu=0 records=2044552 (from record 8178206)
+[chunk-done] 2026-12-16T18:44:03+09:00 chunk=1 gpu=1 rc=0 kernel_ms=1861651.500 (0:31:01) total_sum=21153194146264
+[progress] records 4089103 / 98138478 (4.2%)  kernel time so far 0.9 h  left about 21.5 GPU-h = 5.4 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T18:44:03+09:00 chunk=5 gpu=1 records=2044551 (from record 10222758)
+[chunk-done] 2026-12-16T18:46:58+09:00 chunk=2 gpu=2 rc=0 kernel_ms=2034705.250 (0:33:54) total_sum=24078975875008
+[progress] records 6133654 / 98138478 (6.2%)  kernel time so far 1.5 h  left about 22.5 GPU-h = 5.6 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T18:46:58+09:00 chunk=6 gpu=2 records=2044552 (from record 12267309)
+[chunk-done] 2026-12-16T18:55:21+09:00 chunk=3 gpu=3 rc=0 kernel_ms=2536114.250 (0:42:16) total_sum=36681688208568
+[progress] records 8178206 / 98138478 (8.3%)  kernel time so far 2.2 h  left about 24.2 GPU-h = 6.1 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T18:55:22+09:00 chunk=7 gpu=3 records=2044552 (from record 14311861)
+[chunk-done] 2026-12-16T19:15:07+09:00 chunk=6 gpu=2 rc=0 kernel_ms=1688183.625 (0:28:08) total_sum=24000398478992
+[progress] records 10222758 / 98138478 (10.4%)  kernel time so far 2.7 h  left about 23.0 GPU-h = 5.7 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T19:15:08+09:00 chunk=8 gpu=2 records=2044551 (from record 16356413)
+[chunk-done] 2026-12-16T19:22:33+09:00 chunk=4 gpu=0 rc=0 kernel_ms=2674237.250 (0:44:34) total_sum=42593697223016
+[progress] records 12267310 / 98138478 (12.5%)  kernel time so far 3.4 h  left about 23.9 GPU-h = 6.0 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T19:22:33+09:00 chunk=9 gpu=0 records=2044552 (from record 18400964)
+[chunk-done] 2026-12-16T19:24:41+09:00 chunk=5 gpu=1 rc=0 kernel_ms=2437393.250 (0:40:37) total_sum=38618874520064
+[progress] records 14311861 / 98138478 (14.6%)  kernel time so far 4.1 h  left about 24.0 GPU-h = 6.0 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T19:24:42+09:00 chunk=10 gpu=1 records=2044551 (from record 20445516)
+[chunk-done] 2026-12-16T19:25:24+09:00 chunk=7 gpu=3 rc=0 kernel_ms=1801587.375 (0:30:01) total_sum=16839897600480
+[progress] records 16356413 / 98138478 (16.7%)  kernel time so far 4.6 h  left about 23.0 GPU-h = 5.7 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T19:25:24+09:00 chunk=11 gpu=3 records=2044552 (from record 22490067)
+[chunk-done] 2026-12-16T20:01:38+09:00 chunk=8 gpu=2 rc=0 kernel_ms=2789998.000 (0:46:29) total_sum=34806682266840
+[progress] records 18400964 / 98138478 (18.7%)  kernel time so far 5.4 h  left about 23.3 GPU-h = 5.8 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T20:01:39+09:00 chunk=12 gpu=2 records=2044552 (from record 24534619)
+[chunk-done] 2026-12-16T20:11:53+09:00 chunk=9 gpu=0 rc=0 kernel_ms=2959732.750 (0:49:19) total_sum=40674377843912
+[progress] records 20445516 / 98138478 (20.8%)  kernel time so far 6.2 h  left about 23.5 GPU-h = 5.9 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T20:11:54+09:00 chunk=13 gpu=0 records=2044551 (from record 26579171)
+[chunk-done] 2026-12-16T20:17:21+09:00 chunk=10 gpu=1 rc=0 kernel_ms=3158976.250 (0:52:38) total_sum=45652771847872
+[progress] records 22490067 / 98138478 (22.9%)  kernel time so far 7.1 h  left about 23.8 GPU-h = 5.9 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T20:17:22+09:00 chunk=14 gpu=1 records=2044552 (from record 28623722)
+[chunk-done] 2026-12-16T20:21:27+09:00 chunk=11 gpu=3 rc=0 kernel_ms=3362376.250 (0:56:02) total_sum=54907889345896
+[progress] records 24534619 / 98138478 (25.0%)  kernel time so far 8.0 h  left about 24.0 GPU-h = 6.0 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T20:21:28+09:00 chunk=15 gpu=3 records=2044552 (from record 30668274)
+[chunk-done] 2026-12-16T21:03:11+09:00 chunk=12 gpu=2 rc=0 kernel_ms=3691360.000 (1:01:31) total_sum=63252560147000
+[progress] records 26579171 / 98138478 (27.1%)  kernel time so far 9.0 h  left about 24.3 GPU-h = 6.1 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T21:03:11+09:00 chunk=16 gpu=2 records=2044551 (from record 32712826)
+[chunk-done] 2026-12-16T21:06:19+09:00 chunk=13 gpu=0 rc=0 kernel_ms=3264231.000 (0:54:24) total_sum=53494952094768
+[progress] records 28623722 / 98138478 (29.2%)  kernel time so far 9.9 h  left about 24.1 GPU-h = 6.0 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T21:06:19+09:00 chunk=17 gpu=0 records=2044552 (from record 34757377)
+[chunk-done] 2026-12-16T21:15:55+09:00 chunk=15 gpu=3 rc=0 kernel_ms=3266215.500 (0:54:26) total_sum=55946461880616
+[progress] records 30668274 / 98138478 (31.2%)  kernel time so far 10.8 h  left about 23.8 GPU-h = 6.0 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T21:15:55+09:00 chunk=18 gpu=3 records=2044551 (from record 36801929)
+[chunk-done] 2026-12-16T21:23:15+09:00 chunk=14 gpu=1 rc=0 kernel_ms=3952190.500 (1:05:52) total_sum=73711913191600
+[progress] records 32712826 / 98138478 (33.3%)  kernel time so far 11.9 h  left about 23.9 GPU-h = 6.0 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T21:23:15+09:00 chunk=19 gpu=1 records=2044552 (from record 38846480)
+[chunk-done] 2026-12-16T22:05:18+09:00 chunk=17 gpu=0 rc=0 kernel_ms=3537718.750 (0:58:57) total_sum=67655199938512
+[progress] records 34757378 / 98138478 (35.4%)  kernel time so far 12.9 h  left about 23.6 GPU-h = 5.9 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T22:05:18+09:00 chunk=20 gpu=0 records=2044552 (from record 40891032)
+[chunk-done] 2026-12-16T22:07:57+09:00 chunk=16 gpu=2 rc=0 kernel_ms=3885492.500 (1:04:45) total_sum=73805022743912
+[progress] records 36801929 / 98138478 (37.5%)  kernel time so far 14.0 h  left about 23.3 GPU-h = 5.8 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T22:07:58+09:00 chunk=21 gpu=2 records=2044551 (from record 42935584)
+[chunk-done] 2026-12-16T22:14:10+09:00 chunk=18 gpu=3 rc=0 kernel_ms=3494347.000 (0:58:14) total_sum=61865108690680
+[progress] records 38846480 / 98138478 (39.6%)  kernel time so far 15.0 h  left about 22.9 GPU-h = 5.7 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T22:14:11+09:00 chunk=22 gpu=3 records=2044552 (from record 44980135)
+[chunk-done] 2026-12-16T22:31:16+09:00 chunk=19 gpu=1 rc=0 kernel_ms=4080047.250 (1:08:00) total_sum=81839032749684
+[progress] records 40891032 / 98138478 (41.7%)  kernel time so far 16.1 h  left about 22.5 GPU-h = 5.6 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T22:31:16+09:00 chunk=23 gpu=1 records=2044552 (from record 47024687)
+[chunk-done] 2026-12-16T22:57:33+09:00 chunk=20 gpu=0 rc=0 kernel_ms=3134537.750 (0:52:14) total_sum=56099900997564
+[progress] records 42935584 / 98138478 (43.7%)  kernel time so far 17.0 h  left about 21.8 GPU-h = 5.5 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T22:57:34+09:00 chunk=24 gpu=0 records=2044551 (from record 49069239)
+[chunk-done] 2026-12-16T23:07:59+09:00 chunk=21 gpu=2 rc=0 kernel_ms=3600915.500 (1:00:00) total_sum=68096992756000
+[progress] records 44980135 / 98138478 (45.8%)  kernel time so far 18.0 h  left about 21.2 GPU-h = 5.3 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T23:08:00+09:00 chunk=25 gpu=2 records=2044552 (from record 51113790)
+[chunk-done] 2026-12-16T23:17:56+09:00 chunk=22 gpu=3 rc=0 kernel_ms=3824510.750 (1:03:44) total_sum=77383315064000
+[progress] records 47024687 / 98138478 (47.9%)  kernel time so far 19.0 h  left about 20.7 GPU-h = 5.2 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T23:17:57+09:00 chunk=26 gpu=3 records=2044551 (from record 53158342)
+[chunk-done] 2026-12-16T23:23:34+09:00 chunk=23 gpu=1 rc=0 kernel_ms=3136527.750 (0:52:16) total_sum=58313736512064
+[progress] records 49069239 / 98138478 (50.0%)  kernel time so far 19.9 h  left about 19.9 GPU-h = 5.0 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T23:23:34+09:00 chunk=27 gpu=1 records=2044552 (from record 55202893)
+[chunk-done] 2026-12-16T23:51:54+09:00 chunk=24 gpu=0 rc=0 kernel_ms=3259643.250 (0:54:19) total_sum=58810384927640
+[progress] records 51113790 / 98138478 (52.1%)  kernel time so far 20.8 h  left about 19.1 GPU-h = 4.8 h on 4 GPU(s), by records
+[chunk-start] 2026-12-16T23:51:55+09:00 chunk=28 gpu=0 records=2044552 (from record 57247445)
+[chunk-done] 2026-12-17T00:08:24+09:00 chunk=25 gpu=2 rc=0 kernel_ms=3623621.500 (1:00:23) total_sum=73476689101352
+[progress] records 53158342 / 98138478 (54.2%)  kernel time so far 21.8 h  left about 18.5 GPU-h = 4.6 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T00:08:25+09:00 chunk=29 gpu=2 records=2044551 (from record 59291997)
+[chunk-done] 2026-12-17T00:09:17+09:00 chunk=27 gpu=1 rc=0 kernel_ms=2741766.000 (0:45:41) total_sum=44069753089376
+[progress] records 55202894 / 98138478 (56.3%)  kernel time so far 22.6 h  left about 17.6 GPU-h = 4.4 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T00:09:17+09:00 chunk=30 gpu=1 records=2044552 (from record 61336548)
+[chunk-done] 2026-12-17T00:13:47+09:00 chunk=26 gpu=3 rc=0 kernel_ms=3349795.750 (0:55:49) total_sum=71150502325784
+[progress] records 57247445 / 98138478 (58.3%)  kernel time so far 23.5 h  left about 16.8 GPU-h = 4.2 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T00:13:48+09:00 chunk=31 gpu=3 records=2044552 (from record 63381100)
+[chunk-done] 2026-12-17T00:47:24+09:00 chunk=28 gpu=0 rc=0 kernel_ms=3328112.750 (0:55:28) total_sum=62943419356000
+[progress] records 59291997 / 98138478 (60.4%)  kernel time so far 24.4 h  left about 16.0 GPU-h = 4.0 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T00:47:24+09:00 chunk=32 gpu=0 records=2044551 (from record 65425652)
+[chunk-done] 2026-12-17T00:53:01+09:00 chunk=30 gpu=1 rc=0 kernel_ms=2622539.500 (0:43:42) total_sum=47550436590032
+[progress] records 61336549 / 98138478 (62.5%)  kernel time so far 25.2 h  left about 15.1 GPU-h = 3.8 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T00:53:01+09:00 chunk=33 gpu=1 records=2044552 (from record 67470203)
+[chunk-done] 2026-12-17T01:01:14+09:00 chunk=31 gpu=3 rc=0 kernel_ms=2845397.750 (0:47:25) total_sum=48320044071280
+[progress] records 63381101 / 98138478 (64.6%)  kernel time so far 26.0 h  left about 14.2 GPU-h = 3.6 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T01:01:15+09:00 chunk=34 gpu=3 records=2044551 (from record 69514755)
+[chunk-done] 2026-12-17T01:02:26+09:00 chunk=29 gpu=2 rc=0 kernel_ms=3240233.500 (0:54:00) total_sum=66706492297344
+[progress] records 65425652 / 98138478 (66.7%)  kernel time so far 26.9 h  left about 13.4 GPU-h = 3.4 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T01:02:27+09:00 chunk=35 gpu=2 records=2044552 (from record 71559306)
+[chunk-done] 2026-12-17T01:38:29+09:00 chunk=34 gpu=3 rc=0 kernel_ms=2233951.750 (0:37:13) total_sum=34302033912408
+[progress] records 67470203 / 98138478 (68.7%)  kernel time so far 27.5 h  left about 12.5 GPU-h = 3.1 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T01:38:30+09:00 chunk=36 gpu=3 records=2044552 (from record 73603858)
+[chunk-done] 2026-12-17T01:38:41+09:00 chunk=32 gpu=0 rc=0 kernel_ms=3076381.750 (0:51:16) total_sum=59009815914888
+[progress] records 69514754 / 98138478 (70.8%)  kernel time so far 28.3 h  left about 11.7 GPU-h = 2.9 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T01:38:42+09:00 chunk=37 gpu=0 records=2044551 (from record 75648410)
+[chunk-done] 2026-12-17T01:41:18+09:00 chunk=33 gpu=1 rc=0 kernel_ms=2896649.250 (0:48:16) total_sum=57136984398992
+[progress] records 71559306 / 98138478 (72.9%)  kernel time so far 29.1 h  left about 10.8 GPU-h = 2.7 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T01:41:19+09:00 chunk=38 gpu=1 records=2044552 (from record 77692961)
+[chunk-done] 2026-12-17T01:46:40+09:00 chunk=35 gpu=2 rc=0 kernel_ms=2652651.750 (0:44:12) total_sum=44764436261904
+[progress] records 73603858 / 98138478 (75.0%)  kernel time so far 29.9 h  left about 10.0 GPU-h = 2.5 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T01:46:41+09:00 chunk=39 gpu=2 records=2044552 (from record 79737513)
+[chunk-done] 2026-12-17T02:15:52+09:00 chunk=38 gpu=1 rc=0 kernel_ms=2071849.625 (0:34:31) total_sum=28041555092160
+[progress] records 75648410 / 98138478 (77.1%)  kernel time so far 30.4 h  left about 9.1 GPU-h = 2.3 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T02:15:53+09:00 chunk=40 gpu=1 records=2044551 (from record 81782065)
+[chunk-done] 2026-12-17T02:17:04+09:00 chunk=37 gpu=0 rc=0 kernel_ms=2300794.750 (0:38:20) total_sum=42902808809952
+[progress] records 77692961 / 98138478 (79.2%)  kernel time so far 31.1 h  left about 8.2 GPU-h = 2.0 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T02:17:04+09:00 chunk=41 gpu=0 records=2044552 (from record 83826616)
+[chunk-done] 2026-12-17T02:22:36+09:00 chunk=36 gpu=3 rc=0 kernel_ms=2645438.500 (0:44:05) total_sum=49584144961560
+[progress] records 79737513 / 98138478 (81.2%)  kernel time so far 31.8 h  left about 7.3 GPU-h = 1.8 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T02:22:37+09:00 chunk=42 gpu=3 records=2044551 (from record 85871168)
+[chunk-done] 2026-12-17T02:26:49+09:00 chunk=39 gpu=2 rc=0 kernel_ms=2407622.750 (0:40:07) total_sum=40172845674000
+[progress] records 81782065 / 98138478 (83.3%)  kernel time so far 32.5 h  left about 6.5 GPU-h = 1.6 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T02:26:50+09:00 chunk=43 gpu=2 records=2044552 (from record 87915719)
+[chunk-done] 2026-12-17T02:45:34+09:00 chunk=41 gpu=0 rc=0 kernel_ms=1709423.000 (0:28:29) total_sum=22904601787032
+[progress] records 83826617 / 98138478 (85.4%)  kernel time so far 33.0 h  left about 5.6 GPU-h = 1.4 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T02:45:35+09:00 chunk=44 gpu=0 records=2044552 (from record 89960271)
+[chunk-done] 2026-12-17T02:52:00+09:00 chunk=40 gpu=1 rc=0 kernel_ms=2167148.250 (0:36:07) total_sum=37989984098776
+[progress] records 85871168 / 98138478 (87.5%)  kernel time so far 33.6 h  left about 4.8 GPU-h = 1.2 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T02:52:01+09:00 chunk=45 gpu=1 records=2044551 (from record 92004823)
+[chunk-done] 2026-12-17T02:57:35+09:00 chunk=42 gpu=3 rc=0 kernel_ms=2097492.000 (0:34:57) total_sum=30748610529176
+[progress] records 87915719 / 98138478 (89.6%)  kernel time so far 34.2 h  left about 4.0 GPU-h = 1.0 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T02:57:36+09:00 chunk=46 gpu=3 records=2044552 (from record 94049374)
+[chunk-done] 2026-12-17T02:57:54+09:00 chunk=43 gpu=2 rc=0 kernel_ms=1863556.250 (0:31:03) total_sum=29778737456896
+[progress] records 89960271 / 98138478 (91.7%)  kernel time so far 34.7 h  left about 3.2 GPU-h = 0.8 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T02:57:55+09:00 chunk=47 gpu=2 records=2044552 (from record 96093926)
+[chunk-done] 2026-12-17T03:10:23+09:00 chunk=44 gpu=0 rc=0 kernel_ms=1487163.375 (0:24:47) total_sum=17149241877776
+[progress] records 92004823 / 98138478 (93.7%)  kernel time so far 35.1 h  left about 2.3 GPU-h = 0.6 h on 4 GPU(s), by records
+[chunk-done] 2026-12-17T03:19:47+09:00 chunk=46 gpu=3 rc=0 kernel_ms=1330414.500 (0:22:10) total_sum=14893578722496
+[progress] records 94049375 / 98138478 (95.8%)  kernel time so far 35.5 h  left about 1.5 GPU-h = 0.4 h on 4 GPU(s), by records
+[chunk-done] 2026-12-17T03:21:15+09:00 chunk=47 gpu=2 rc=0 kernel_ms=1400172.250 (0:23:20) total_sum=15973543519064
+[progress] records 96093927 / 98138478 (97.9%)  kernel time so far 35.8 h  left about 0.8 GPU-h = 0.2 h on 4 GPU(s), by records
+[chunk-done] 2026-12-17T03:22:30+09:00 chunk=45 gpu=1 rc=0 kernel_ms=1827855.375 (0:30:27) total_sum=24598408786216
+[progress] records 98138478 / 98138478 (100.0%)  kernel time so far 36.3 h  left about 0.0 GPU-h = 0.0 h on 4 GPU(s), by records
+OK    oracle_MATCH (the sum of the chunk totals) total_sum=2207893435808352
+OK    oracle_MATCH (the sum over the joined results) total_sum=2207893435808352
+OK    results_are_the_single_run_s (sha f4b799a3)
+INFO  clk_gpu0: sm_mean=1704.2 sm_min=1680 temp_max=71C power_mean=295W (loaded samples)
+INFO  clk_gpu1: sm_mean=1696.0 sm_min=1680 temp_max=69C power_mean=296W (loaded samples)
+INFO  clk_gpu2: sm_mean=1710.0 sm_min=1710 temp_max=70C power_mean=285W (loaded samples)
+INFO  clk_gpu3: sm_mean=1710.0 sm_min=1710 temp_max=70C power_mean=286W (loaded samples)
+INFO  TIMING: sum_kernel_ms=130850881.1 (36:20:50) chunks=48 shortest=1330414.5 longest=4080047.2 wall_s=32972
+25:  2207893435808352                0          9:09:32.000    ok
+OK    N=25 total=2207893435808352 == the known total; wall 9:09:32.000 on 4 GPU(s); single-GPU equivalent 1 day, 12:20:50.881
+
+======================================================
+N = 26: bash 469_run26.sh   (64 chunks, 4 GPU(s), ./469_kernel_n26)
+======================================================
+OK    logdir[469_g5_26_logs/N26] (the same directory again = resume)
+INFO  resume: 0 of 64 own chunks already done in 469_g5_26_logs/N26
+[chunk-start] 2026-12-17T03:22:42+09:00 chunk=0 gpu=0 records=2228860 (from record 0)
+[chunk-start] 2026-12-17T03:22:44+09:00 chunk=1 gpu=1 records=2228860 (from record 2228860)
+[chunk-start] 2026-12-17T03:22:46+09:00 chunk=2 gpu=2 records=2228860 (from record 4457720)
+[chunk-start] 2026-12-17T03:22:48+09:00 chunk=3 gpu=3 records=2228860 (from record 6686580)
+[chunk-done] 2026-12-17T06:16:40+09:00 chunk=0 gpu=0 rc=0 kernel_ms=10436457.000 (2:53:56) total_sum=95443746892016
+[progress] records 2228860 / 142647042 (1.6%)  kernel time so far 2.9 h  left about 182.6 GPU-h = 45.7 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T06:16:40+09:00 chunk=4 gpu=0 records=2228860 (from record 8915440)
+[chunk-done] 2026-12-17T06:50:05+09:00 chunk=2 gpu=2 rc=0 kernel_ms=12437442.000 (3:27:17) total_sum=140867027608928
+[progress] records 4457720 / 142647042 (3.1%)  kernel time so far 6.4 h  left about 197.0 GPU-h = 49.2 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T06:50:05+09:00 chunk=5 gpu=2 records=2228860 (from record 11144300)
+[chunk-done] 2026-12-17T07:16:51+09:00 chunk=1 gpu=1 rc=0 kernel_ms=14046069.000 (3:54:06) total_sum=170335127476784
+[progress] records 6686580 / 142647042 (4.7%)  kernel time so far 10.3 h  left about 208.5 GPU-h = 52.1 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T07:16:51+09:00 chunk=6 gpu=1 records=2228860 (from record 13373160)
+[chunk-done] 2026-12-17T07:51:42+09:00 chunk=3 gpu=3 rc=0 kernel_ms=16132891.000 (4:28:52) total_sum=207163200028648
+[progress] records 8915440 / 142647042 (6.2%)  kernel time so far 14.7 h  left about 221.1 GPU-h = 55.3 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T07:51:42+09:00 chunk=7 gpu=3 records=2228860 (from record 15602020)
+[chunk-done] 2026-12-17T11:28:32+09:00 chunk=4 gpu=0 rc=0 kernel_ms=18711688.000 (5:11:51) total_sum=278057108310696
+[progress] records 11144300 / 142647042 (7.8%)  kernel time so far 19.9 h  left about 235.2 GPU-h = 58.8 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T11:28:33+09:00 chunk=8 gpu=0 records=2228860 (from record 17830880)
+[chunk-done] 2026-12-17T12:15:50+09:00 chunk=7 gpu=3 rc=0 kernel_ms=15846703.000 (4:24:06) total_sum=258142658870424
+[progress] records 13373160 / 142647042 (9.4%)  kernel time so far 24.3 h  left about 235.3 GPU-h = 58.8 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T12:15:50+09:00 chunk=9 gpu=3 records=2228860 (from record 20059740)
+[chunk-done] 2026-12-17T12:25:26+09:00 chunk=5 gpu=2 rc=0 kernel_ms=20120368.000 (5:35:20) total_sum=327117241944848
+[progress] records 15602020 / 142647042 (10.9%)  kernel time so far 29.9 h  left about 243.7 GPU-h = 60.9 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T12:25:26+09:00 chunk=10 gpu=2 records=2228860 (from record 22288600)
+[chunk-done] 2026-12-17T12:30:29+09:00 chunk=6 gpu=1 rc=0 kernel_ms=18817226.000 (5:13:37) total_sum=309712349299576
+[progress] records 17830880 / 142647042 (12.5%)  kernel time so far 35.2 h  left about 246.1 GPU-h = 61.5 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T12:30:30+09:00 chunk=11 gpu=1 records=2228860 (from record 24517460)
+[chunk-done] 2026-12-17T14:30:10+09:00 chunk=8 gpu=0 rc=0 kernel_ms=10896843.000 (3:01:36) total_sum=153163179973776
+[progress] records 20059740 / 142647042 (14.1%)  kernel time so far 38.2 h  left about 233.3 GPU-h = 58.3 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T14:30:10+09:00 chunk=12 gpu=0 records=2228860 (from record 26746320)
+[chunk-done] 2026-12-17T15:43:14+09:00 chunk=9 gpu=3 rc=0 kernel_ms=12442829.000 (3:27:22) total_sum=118767885023056
+[progress] records 22288600 / 142647042 (15.6%)  kernel time so far 41.6 h  left about 224.8 GPU-h = 56.2 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T15:43:14+09:00 chunk=13 gpu=3 records=2228860 (from record 28975180)
+[chunk-done] 2026-12-17T17:19:17+09:00 chunk=10 gpu=2 rc=0 kernel_ms=17630364.000 (4:53:50) total_sum=210373828310040
+[progress] records 24517460 / 142647042 (17.2%)  kernel time so far 46.5 h  left about 224.2 GPU-h = 56.1 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T17:19:18+09:00 chunk=14 gpu=2 records=2228860 (from record 31204040)
+[chunk-done] 2026-12-17T18:03:51+09:00 chunk=11 gpu=1 rc=0 kernel_ms=20000208.000 (5:33:20) total_sum=267815881821616
+[progress] records 26746320 / 142647042 (18.7%)  kernel time so far 52.1 h  left about 225.7 GPU-h = 56.4 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T18:03:51+09:00 chunk=15 gpu=1 records=2228860 (from record 33432900)
+[chunk-done] 2026-12-17T20:46:06+09:00 chunk=12 gpu=0 rc=0 kernel_ms=22554256.000 (6:15:54) total_sum=345778620233568
+[progress] records 28975180 / 142647042 (20.3%)  kernel time so far 58.4 h  left about 228.9 GPU-h = 57.2 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T20:46:06+09:00 chunk=16 gpu=0 records=2228860 (from record 35661760)
+[chunk-done] 2026-12-17T22:27:44+09:00 chunk=13 gpu=3 rc=0 kernel_ms=24268780.000 (6:44:28) total_sum=378721345932448
+[progress] records 31204040 / 142647042 (21.9%)  kernel time so far 65.1 h  left about 232.5 GPU-h = 58.1 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T22:27:44+09:00 chunk=17 gpu=3 records=2228860 (from record 37890620)
+[chunk-done] 2026-12-17T23:40:43+09:00 chunk=14 gpu=2 rc=0 kernel_ms=22884552.000 (6:21:24) total_sum=361831608889144
+[progress] records 33432900 / 142647042 (23.4%)  kernel time so far 71.5 h  left about 233.4 GPU-h = 58.4 h on 4 GPU(s), by records
+[chunk-start] 2026-12-17T23:40:43+09:00 chunk=18 gpu=2 records=2228860 (from record 40119480)
+[chunk-done] 2026-12-18T01:40:22+09:00 chunk=15 gpu=1 rc=0 kernel_ms=27390340.000 (7:36:30) total_sum=477429873040448
+[progress] records 35661760 / 142647042 (25.0%)  kernel time so far 79.1 h  left about 237.2 GPU-h = 59.3 h on 4 GPU(s), by records
+[chunk-start] 2026-12-18T01:40:23+09:00 chunk=19 gpu=1 records=2228860 (from record 42348340)
+[chunk-done] 2026-12-18T03:24:27+09:00 chunk=16 gpu=0 rc=0 kernel_ms=23900368.000 (6:38:20) total_sum=400957881806664
+[progress] records 37890620 / 142647042 (26.6%)  kernel time so far 85.7 h  left about 236.9 GPU-h = 59.2 h on 4 GPU(s), by records
+[chunk-start] 2026-12-18T03:24:28+09:00 chunk=20 gpu=0 records=2228860 (from record 44577200)
+[chunk-done] 2026-12-18T06:03:34+09:00 chunk=17 gpu=3 rc=0 kernel_ms=27349546.000 (7:35:49) total_sum=487378107381776
+[progress] records 40119480 / 142647042 (28.1%)  kernel time so far 93.3 h  left about 238.4 GPU-h = 59.6 h on 4 GPU(s), by records
+[chunk-start] 2026-12-18T06:03:35+09:00 chunk=21 gpu=3 records=2228860 (from record 46806060)
+[chunk-done] 2026-12-18T07:23:33+09:00 chunk=18 gpu=2 rc=0 kernel_ms=27768524.000 (7:42:48) total_sum=550140060268064
+[progress] records 42348340 / 142647042 (29.7%)  kernel time so far 101.0 h  left about 239.2 GPU-h = 59.8 h on 4 GPU(s), by records
+[chunk-start] 2026-12-18T07:23:33+09:00 chunk=22 gpu=2 records=2228860 (from record 49034920)
+[chunk-done] 2026-12-18T08:10:22+09:00 chunk=19 gpu=1 rc=0 kernel_ms=23398862.000 (6:29:58) total_sum=376334790998320
+[progress] records 44577200 / 142647042 (31.2%)  kernel time so far 107.5 h  left about 236.5 GPU-h = 59.1 h on 4 GPU(s), by records
+[chunk-start] 2026-12-18T08:10:23+09:00 chunk=23 gpu=1 records=2228860 (from record 51263780)
+[chunk-done] 2026-12-18T11:30:33+09:00 chunk=20 gpu=0 rc=0 kernel_ms=29163994.000 (8:06:03) total_sum=564914434659888
+[progress] records 46806060 / 142647042 (32.8%)  kernel time so far 115.6 h  left about 236.7 GPU-h = 59.2 h on 4 GPU(s), by records
+[chunk-start] 2026-12-18T11:30:33+09:00 chunk=24 gpu=0 records=2228860 (from record 53492640)
+[chunk-done] 2026-12-18T13:05:48+09:00 chunk=21 gpu=3 rc=0 kernel_ms=25332436.000 (7:02:12) total_sum=503877336227752
+[progress] records 49034920 / 142647042 (34.4%)  kernel time so far 122.6 h  left about 234.1 GPU-h = 58.5 h on 4 GPU(s), by records
+[chunk-start] 2026-12-18T13:05:49+09:00 chunk=25 gpu=3 records=2228860 (from record 55721500)
+[chunk-done] 2026-12-18T14:05:39+09:00 chunk=22 gpu=2 rc=0 kernel_ms=24125092.000 (6:42:05) total_sum=420363339472312
+[progress] records 51263780 / 142647042 (35.9%)  kernel time so far 129.3 h  left about 230.6 GPU-h = 57.6 h on 4 GPU(s), by records
+[chunk-start] 2026-12-18T14:05:40+09:00 chunk=26 gpu=2 records=2228860 (from record 57950360)
+[chunk-done] 2026-12-18T16:36:04+09:00 chunk=23 gpu=1 rc=0 kernel_ms=30340236.000 (8:25:40) total_sum=624619131601784
+[progress] records 53492640 / 142647042 (37.5%)  kernel time so far 137.8 h  left about 229.6 GPU-h = 57.4 h on 4 GPU(s), by records
+[chunk-start] 2026-12-18T16:36:05+09:00 chunk=27 gpu=1 records=2228860 (from record 60179220)
+[chunk-done] 2026-12-18T17:19:08+09:00 chunk=24 gpu=0 rc=0 kernel_ms=20913886.000 (5:48:33) total_sum=427282701366752
+[progress] records 55721500 / 142647042 (39.1%)  kernel time so far 143.6 h  left about 224.0 GPU-h = 56.0 h on 4 GPU(s), by records
+[chunk-start] 2026-12-18T17:19:08+09:00 chunk=28 gpu=0 records=2228860 (from record 62408080)
+[chunk-done] 2026-12-18T18:56:25+09:00 chunk=25 gpu=3 rc=0 kernel_ms=21035552.000 (5:50:35) total_sum=353968097025784
+[progress] records 57950360 / 142647042 (40.6%)  kernel time so far 149.4 h  left about 218.4 GPU-h = 54.6 h on 4 GPU(s), by records
+[chunk-start] 2026-12-18T18:56:26+09:00 chunk=29 gpu=3 records=2228860 (from record 64636940)
+[chunk-done] 2026-12-18T21:14:50+09:00 chunk=26 gpu=2 rc=0 kernel_ms=25749370.000 (7:09:09) total_sum=489535116943848
+[progress] records 60179220 / 142647042 (42.2%)  kernel time so far 156.6 h  left about 214.6 GPU-h = 53.6 h on 4 GPU(s), by records
+[chunk-start] 2026-12-18T21:14:50+09:00 chunk=30 gpu=2 records=2228860 (from record 66865800)
+[chunk-done] 2026-12-19T00:22:38+09:00 chunk=29 gpu=3 rc=0 kernel_ms=19571844.000 (5:26:11) total_sum=313268567510784
+[progress] records 62408080 / 142647042 (43.7%)  kernel time so far 162.0 h  left about 208.3 GPU-h = 52.1 h on 4 GPU(s), by records
+[chunk-start] 2026-12-19T00:22:39+09:00 chunk=31 gpu=3 records=2228861 (from record 69094660)
+[chunk-done] 2026-12-19T00:54:57+09:00 chunk=27 gpu=1 rc=0 kernel_ms=29932038.000 (8:18:52) total_sum=624692762030028
+[progress] records 64636940 / 142647042 (45.3%)  kernel time so far 170.3 h  left about 205.6 GPU-h = 51.4 h on 4 GPU(s), by records
+[chunk-start] 2026-12-19T00:54:58+09:00 chunk=32 gpu=1 records=2228860 (from record 71323521)
+[chunk-done] 2026-12-19T01:09:15+09:00 chunk=28 gpu=0 rc=0 kernel_ms=28205512.000 (7:50:05) total_sum=610728333208504
+[progress] records 66865800 / 142647042 (46.9%)  kernel time so far 178.2 h  left about 201.9 GPU-h = 50.5 h on 4 GPU(s), by records
+[chunk-start] 2026-12-19T01:09:15+09:00 chunk=33 gpu=0 records=2228860 (from record 73552381)
+[chunk-done] 2026-12-19T04:38:24+09:00 chunk=30 gpu=2 rc=0 kernel_ms=26612394.000 (7:23:32) total_sum=528417694758968
+[progress] records 69094660 / 142647042 (48.4%)  kernel time so far 185.6 h  left about 197.5 GPU-h = 49.4 h on 4 GPU(s), by records
+[chunk-start] 2026-12-19T04:38:24+09:00 chunk=34 gpu=2 records=2228860 (from record 75781241)
+[chunk-done] 2026-12-19T06:16:53+09:00 chunk=33 gpu=0 rc=0 kernel_ms=18456798.000 (5:07:36) total_sum=288631267925192
+[progress] records 71323520 / 142647042 (50.0%)  kernel time so far 190.7 h  left about 190.7 GPU-h = 47.7 h on 4 GPU(s), by records
+[chunk-start] 2026-12-19T06:16:54+09:00 chunk=35 gpu=0 records=2228860 (from record 78010101)
+[chunk-done] 2026-12-19T08:07:24+09:00 chunk=31 gpu=3 rc=0 kernel_ms=27884304.000 (7:44:44) total_sum=571627561446300
+[progress] records 73552381 / 142647042 (51.6%)  kernel time so far 198.4 h  left about 186.4 GPU-h = 46.6 h on 4 GPU(s), by records
+[chunk-start] 2026-12-19T08:07:25+09:00 chunk=36 gpu=3 records=2228860 (from record 80238961)
+[chunk-done] 2026-12-19T08:52:29+09:00 chunk=32 gpu=1 rc=0 kernel_ms=28650116.000 (7:57:30) total_sum=635037406210536
+[progress] records 75781241 / 142647042 (53.1%)  kernel time so far 206.4 h  left about 182.1 GPU-h = 45.5 h on 4 GPU(s), by records
+[chunk-start] 2026-12-19T08:52:30+09:00 chunk=37 gpu=1 records=2228860 (from record 82467821)
+[chunk-done] 2026-12-19T11:34:15+09:00 chunk=34 gpu=2 rc=0 kernel_ms=24950704.000 (6:55:50) total_sum=477034063853212
+[progress] records 78010101 / 142647042 (54.7%)  kernel time so far 213.3 h  left about 176.8 GPU-h = 44.2 h on 4 GPU(s), by records
+[chunk-start] 2026-12-19T11:34:16+09:00 chunk=38 gpu=2 records=2228860 (from record 84696681)
+[chunk-done] 2026-12-19T13:27:43+09:00 chunk=35 gpu=0 rc=0 kernel_ms=25848662.000 (7:10:48) total_sum=527137404698460
+[progress] records 80238961 / 142647042 (56.2%)  kernel time so far 220.5 h  left about 171.5 GPU-h = 42.9 h on 4 GPU(s), by records
+[chunk-start] 2026-12-19T13:27:44+09:00 chunk=39 gpu=0 records=2228860 (from record 86925541)
+[chunk-done] 2026-12-19T14:21:56+09:00 chunk=37 gpu=1 rc=0 kernel_ms=19765346.000 (5:29:25) total_sum=370222569640432
+[progress] records 82467821 / 142647042 (57.8%)  kernel time so far 226.0 h  left about 164.9 GPU-h = 41.2 h on 4 GPU(s), by records
+[chunk-start] 2026-12-19T14:21:56+09:00 chunk=40 gpu=1 records=2228860 (from record 89154401)
+[chunk-done] 2026-12-19T15:21:50+09:00 chunk=36 gpu=3 rc=0 kernel_ms=26064556.000 (7:14:24) total_sum=566704824483744
+[progress] records 84696681 / 142647042 (59.4%)  kernel time so far 233.2 h  left about 159.6 GPU-h = 39.9 h on 4 GPU(s), by records
+[chunk-start] 2026-12-19T15:21:51+09:00 chunk=41 gpu=3 records=2228860 (from record 91383261)
+[chunk-done] 2026-12-19T17:29:49+09:00 chunk=38 gpu=2 rc=0 kernel_ms=21332134.000 (5:55:32) total_sum=370424059348644
+[progress] records 86925541 / 142647042 (60.9%)  kernel time so far 239.2 h  left about 153.3 GPU-h = 38.3 h on 4 GPU(s), by records
+[chunk-start] 2026-12-19T17:29:50+09:00 chunk=42 gpu=2 records=2228860 (from record 93612121)
+[chunk-done] 2026-12-19T20:05:08+09:00 chunk=39 gpu=0 rc=0 kernel_ms=23843314.000 (6:37:23) total_sum=466362477239732
+[progress] records 89154401 / 142647042 (62.5%)  kernel time so far 245.8 h  left about 147.5 GPU-h = 36.9 h on 4 GPU(s), by records
+[chunk-start] 2026-12-19T20:05:09+09:00 chunk=43 gpu=0 records=2228860 (from record 95840981)
+[chunk-done] 2026-12-19T21:09:02+09:00 chunk=40 gpu=1 rc=0 kernel_ms=24424942.000 (6:47:04) total_sum=507994153425360
+[progress] records 91383261 / 142647042 (64.1%)  kernel time so far 252.6 h  left about 141.7 GPU-h = 35.4 h on 4 GPU(s), by records
+[chunk-start] 2026-12-19T21:09:03+09:00 chunk=44 gpu=1 records=2228860 (from record 98069841)
+[chunk-done] 2026-12-19T21:39:15+09:00 chunk=41 gpu=3 rc=0 kernel_ms=22643326.000 (6:17:23) total_sum=481551942541864
+[progress] records 93612121 / 142647042 (65.6%)  kernel time so far 258.9 h  left about 135.6 GPU-h = 33.9 h on 4 GPU(s), by records
+[chunk-start] 2026-12-19T21:39:16+09:00 chunk=45 gpu=3 records=2228860 (from record 100298701)
+[chunk-done] 2026-12-19T22:02:54+09:00 chunk=42 gpu=2 rc=0 kernel_ms=16383948.000 (4:33:03) total_sum=258004217209096
+[progress] records 95840981 / 142647042 (67.2%)  kernel time so far 263.4 h  left about 128.6 GPU-h = 32.2 h on 4 GPU(s), by records
+[chunk-start] 2026-12-19T22:02:55+09:00 chunk=46 gpu=2 records=2228860 (from record 102527561)
+[chunk-done] 2026-12-20T01:54:59+09:00 chunk=43 gpu=0 rc=0 kernel_ms=20989154.000 (5:49:49) total_sum=365956649680004
+[progress] records 98069841 / 142647042 (68.7%)  kernel time so far 269.2 h  left about 122.4 GPU-h = 30.6 h on 4 GPU(s), by records
+[chunk-start] 2026-12-20T01:54:59+09:00 chunk=47 gpu=0 records=2228860 (from record 104756421)
+[chunk-done] 2026-12-20T03:13:03+09:00 chunk=46 gpu=2 rc=0 kernel_ms=18607762.000 (5:10:07) total_sum=378623607327056
+[progress] records 100298701 / 142647042 (70.3%)  kernel time so far 274.4 h  left about 115.9 GPU-h = 29.0 h on 4 GPU(s), by records
+[chunk-start] 2026-12-20T03:13:04+09:00 chunk=48 gpu=2 records=2228860 (from record 106985281)
+[chunk-done] 2026-12-20T03:19:26+09:00 chunk=44 gpu=1 rc=0 kernel_ms=22221990.000 (6:10:21) total_sum=420530800715552
+[progress] records 102527561 / 142647042 (71.9%)  kernel time so far 280.6 h  left about 109.8 GPU-h = 27.4 h on 4 GPU(s), by records
+[chunk-start] 2026-12-20T03:19:26+09:00 chunk=49 gpu=1 records=2228860 (from record 109214141)
+[chunk-done] 2026-12-20T03:29:25+09:00 chunk=45 gpu=3 rc=0 kernel_ms=21008316.000 (5:50:08) total_sum=428681581574208
+[progress] records 104756421 / 142647042 (73.4%)  kernel time so far 286.4 h  left about 103.6 GPU-h = 25.9 h on 4 GPU(s), by records
+[chunk-start] 2026-12-20T03:29:25+09:00 chunk=50 gpu=3 records=2228860 (from record 111443001)
+[chunk-done] 2026-12-20T06:11:25+09:00 chunk=47 gpu=0 rc=0 kernel_ms=15384569.000 (4:16:24) total_sum=221407850710424
+[progress] records 106985281 / 142647042 (75.0%)  kernel time so far 290.7 h  left about 96.9 GPU-h = 24.2 h on 4 GPU(s), by records
+[chunk-start] 2026-12-20T06:11:25+09:00 chunk=51 gpu=0 records=2228860 (from record 113671861)
+[chunk-done] 2026-12-20T08:22:25+09:00 chunk=50 gpu=3 rc=0 kernel_ms=17578270.000 (4:52:58) total_sum=342386006804216
+[progress] records 109214141 / 142647042 (76.6%)  kernel time so far 295.6 h  left about 90.5 GPU-h = 22.6 h on 4 GPU(s), by records
+[chunk-start] 2026-12-20T08:22:26+09:00 chunk=52 gpu=3 records=2228860 (from record 115900721)
+[chunk-done] 2026-12-20T08:39:42+09:00 chunk=48 gpu=2 rc=0 kernel_ms=19597012.000 (5:26:37) total_sum=342618677345416
+[progress] records 111443001 / 142647042 (78.1%)  kernel time so far 301.0 h  left about 84.3 GPU-h = 21.1 h on 4 GPU(s), by records
+[chunk-start] 2026-12-20T08:39:43+09:00 chunk=53 gpu=2 records=2228860 (from record 118129581)
+[chunk-done] 2026-12-20T08:45:25+09:00 chunk=49 gpu=1 rc=0 kernel_ms=19557820.000 (5:25:57) total_sum=365813846647280
+[progress] records 113671861 / 142647042 (79.7%)  kernel time so far 306.4 h  left about 78.1 GPU-h = 19.5 h on 4 GPU(s), by records
+[chunk-start] 2026-12-20T08:45:26+09:00 chunk=54 gpu=1 records=2228860 (from record 120358441)
+[chunk-done] 2026-12-20T10:03:26+09:00 chunk=51 gpu=0 rc=0 kernel_ms=13919444.000 (3:51:59) total_sum=224919473600856
+[progress] records 115900721 / 142647042 (81.2%)  kernel time so far 310.3 h  left about 71.6 GPU-h = 17.9 h on 4 GPU(s), by records
+[chunk-start] 2026-12-20T10:03:27+09:00 chunk=55 gpu=0 records=2228860 (from record 122587301)
+[chunk-done] 2026-12-20T12:49:06+09:00 chunk=52 gpu=3 rc=0 kernel_ms=15999626.000 (4:26:39) total_sum=238545190782372
+[progress] records 118129581 / 142647042 (82.8%)  kernel time so far 314.8 h  left about 65.3 GPU-h = 16.3 h on 4 GPU(s), by records
+[chunk-start] 2026-12-20T12:49:07+09:00 chunk=56 gpu=3 records=2228860 (from record 124816161)
+[chunk-done] 2026-12-20T13:15:19+09:00 chunk=54 gpu=1 rc=0 kernel_ms=16191821.000 (4:29:51) total_sum=291181291416480
+[progress] records 120358441 / 142647042 (84.4%)  kernel time so far 319.3 h  left about 59.1 GPU-h = 14.8 h on 4 GPU(s), by records
+[chunk-start] 2026-12-20T13:15:19+09:00 chunk=57 gpu=1 records=2228860 (from record 127045021)
+[chunk-done] 2026-12-20T13:27:33+09:00 chunk=53 gpu=2 rc=0 kernel_ms=17269150.000 (4:47:49) total_sum=295627112578984
+[progress] records 122587301 / 142647042 (85.9%)  kernel time so far 324.1 h  left about 53.0 GPU-h = 13.3 h on 4 GPU(s), by records
+[chunk-start] 2026-12-20T13:27:34+09:00 chunk=58 gpu=2 records=2228860 (from record 129273881)
+[chunk-done] 2026-12-20T13:31:30+09:00 chunk=55 gpu=0 rc=0 kernel_ms=12482624.000 (3:28:02) total_sum=203553771482012
+[progress] records 124816161 / 142647042 (87.5%)  kernel time so far 327.5 h  left about 46.8 GPU-h = 11.7 h on 4 GPU(s), by records
+[chunk-start] 2026-12-20T13:31:31+09:00 chunk=59 gpu=0 records=2228860 (from record 131502741)
+[chunk-done] 2026-12-20T16:19:14+09:00 chunk=59 gpu=0 rc=0 kernel_ms=10062832.000 (2:47:42) total_sum=124797526999768
+[progress] records 127045021 / 142647042 (89.1%)  kernel time so far 330.3 h  left about 40.6 GPU-h = 10.1 h on 4 GPU(s), by records
+[chunk-start] 2026-12-20T16:19:15+09:00 chunk=60 gpu=0 records=2228860 (from record 133731601)
+[chunk-done] 2026-12-20T16:29:37+09:00 chunk=56 gpu=3 rc=0 kernel_ms=13229805.000 (3:40:29) total_sum=170313476564368
+[progress] records 129273881 / 142647042 (90.6%)  kernel time so far 334.0 h  left about 34.6 GPU-h = 8.6 h on 4 GPU(s), by records
+[chunk-start] 2026-12-20T16:29:38+09:00 chunk=61 gpu=3 records=2228860 (from record 135960461)
+[chunk-done] 2026-12-20T17:07:15+09:00 chunk=58 gpu=2 rc=0 kernel_ms=13180352.000 (3:39:40) total_sum=217716973071832
+[progress] records 131502741 / 142647042 (92.2%)  kernel time so far 337.7 h  left about 28.6 GPU-h = 7.2 h on 4 GPU(s), by records
+[chunk-start] 2026-12-20T17:07:16+09:00 chunk=62 gpu=2 records=2228860 (from record 138189321)
+[chunk-done] 2026-12-20T17:31:31+09:00 chunk=57 gpu=1 rc=0 kernel_ms=15370369.000 (4:16:10) total_sum=236519305179232
+[progress] records 133731601 / 142647042 (93.7%)  kernel time so far 341.9 h  left about 22.8 GPU-h = 5.7 h on 4 GPU(s), by records
+[chunk-start] 2026-12-20T17:31:31+09:00 chunk=63 gpu=1 records=2228861 (from record 140418181)
+[chunk-done] 2026-12-20T19:39:37+09:00 chunk=61 gpu=3 rc=0 kernel_ms=11397825.000 (3:09:57) total_sum=165362220543880
+[progress] records 135960461 / 142647042 (95.3%)  kernel time so far 345.1 h  left about 17.0 GPU-h = 4.2 h on 4 GPU(s), by records
+[chunk-done] 2026-12-20T19:48:24+09:00 chunk=62 gpu=2 rc=0 kernel_ms=9667207.000 (2:41:07) total_sum=99758871148888
+[progress] records 138189321 / 142647042 (96.9%)  kernel time so far 347.8 h  left about 11.2 GPU-h = 2.8 h on 4 GPU(s), by records
+[chunk-done] 2026-12-20T19:55:20+09:00 chunk=60 gpu=0 rc=0 kernel_ms=12963562.000 (3:36:03) total_sum=169301379045088
+[progress] records 140418181 / 142647042 (98.4%)  kernel time so far 351.4 h  left about 5.6 GPU-h = 1.4 h on 4 GPU(s), by records
+[chunk-done] 2026-12-20T20:13:39+09:00 chunk=63 gpu=1 rc=0 kernel_ms=9726323.000 (2:42:06) total_sum=116153016206312
+[progress] records 142647042 / 142647042 (100.0%)  kernel time so far 354.1 h  left about 0.0 GPU-h = 0.0 h on 4 GPU(s), by records
+OK    oracle_MATCH (the sum of the chunk totals) total_sum=22317699616364044
+OK    oracle_MATCH (the sum over the joined results) total_sum=22317699616364044
+INFO  clk_gpu0: sm_mean=1703.2 sm_min=1680 temp_max=74C power_mean=295W (loaded samples)
+INFO  clk_gpu1: sm_mean=1696.3 sm_min=1665 temp_max=71C power_mean=296W (loaded samples)
+INFO  clk_gpu2: sm_mean=1710.0 sm_min=1710 temp_max=71C power_mean=287W (loaded samples)
+INFO  clk_gpu3: sm_mean=1710.0 sm_min=1710 temp_max=73C power_mean=286W (loaded samples)
+INFO  TIMING: sum_kernel_ms=1274670653.0 (354:04:30) chunks=64 shortest=9667207.0 longest=30340236.0 wall_s=319857
+26: 22317699616364044                0 3 days, 16:50:57.000    ok
+OK    N=26 total=22317699616364044 == the known total; wall 3 days, 16:50:57.000 on 4 GPU(s); single-GPU equivalent 14 days, 18:04:30.653
+
+======================================================
+N = 5 .. 26 on ip-172-31-14-140.us-west-2.compute.internal (4 x NVIDIA A10G), 2026-12-20T20:13:56+09:00
+======================================================
+ N:             Total           Unique         hh:mm:ss.ms
+ 5:                10                0          0:00:00.000
+ 6:                 4                0          0:00:00.014    ok
+ 7:                40                0          0:00:00.007    ok
+ 8:                92                0          0:00:00.006    ok
+ 9:               352                0          0:00:00.007    ok
+10:               724                0          0:00:00.008    ok
+11:              2680                0          0:00:00.009    ok
+12:             14200                0          0:00:00.009    ok
+13:             73712                0          0:00:00.016    ok
+14:            365596                0          0:00:00.022    ok
+15:           2279184                0          0:00:00.032    ok
+16:          14772512                0          0:00:00.058    ok
+17:          95815104                0          0:00:00.152    ok
+18:         666090624                0          0:00:01.108    ok
+19:        4968057848                0          0:00:01.742    ok
+20:       39029188884                0          0:00:04.243    ok
+21:      314666222712                0          0:00:22.390    ok
+22:     2691008701644                0          0:03:14.064    ok
+23:    24233937684440                0          0:06:36.000    ok
+24:   227514171973736                0          0:59:15.000    ok
+25:  2207893435808352                0          9:09:32.000    ok
+26: 22317699616364044                0 3 days, 16:50:57.000    ok
+
+N >= 23: the row is the wall clock on the GPUs here. The single-GPU equivalent (the sum of the chunks' kernel times):
+  N=23  chunks 16  GPUs 4  wall 0:06:36.000  single-GPU equivalent 0:25:41.013 (kernel_ms 1541012.8)  results.bin b56eeda55a03adae / per-record f1117338c0f5a481
+  N=24  chunks 32  GPUs 4  wall 0:59:15.000  single-GPU equivalent 3:51:51.828 (kernel_ms 13911828.5)  results.bin ca1aececfbd259dc / per-record 3310819b201b2f43
+  N=25  chunks 48  GPUs 4  wall 9:09:32.000  single-GPU equivalent 1 day, 12:20:50.881 (kernel_ms 130850881.1)  results.bin f4b799a3bc43b440 / per-record 993f7c2113bed296
+  N=26  chunks 64  GPUs 4  wall 3 days, 16:50:57.000  single-GPU equivalent 14 days, 18:04:30.653 (kernel_ms 1274670653.0)  results.bin 1cf25e229db2b1d1 / per-record b5573edb5e1df728
+tarball: 469_g5_26_logs.tar.gz (logs only; the results stay in 469_g5_26_logs/N*/bins)
+
+===== 469_g5_26 summary =====
+OK=16  FAIL=0
