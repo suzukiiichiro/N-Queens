@@ -1275,11 +1275,505 @@ Get-FileHash 469_g5_26_record_20261220.zip -Algorithm SHA256
 """
 
 """
+sha は一致しています。手元の zip は NQ_CRunner2 のものと同じです。
+
+その前に 1 つ、**push する前に直してほしい点**があります。
+
+## `git add 469_g5_26_logs` は取り消してください
+
+このディレクトリには、レコード別の結果（`N2[3-6]/bins/`）が丸ごと入っています。合計で 6 GB ほどあり、N=26 だけで 1 GB を超えるファイルが 2 つあります。GitHub は 100 MB を超えるファイルを受け付けないので、このままだと push が通りません。
+
+まず、今の状態を見てください。
+
+```
+git status --short | head -20
+git log --oneline -3
+du -sh 469_g5_26_logs
+```
+
+**まだコミットしていない場合**（`git status` に `A  469_g5_26_logs/...` が並ぶ）：
+
+```
+git reset -q 469_g5_26_logs
+```
+
+**すでにコミットしてしまった場合**（`git log` の一番上が今のコミット）：
+
+```
+git reset --soft HEAD~1
+git reset -q 469_g5_26_logs
+```
+
+どちらも、ファイルそのものは消えません。Git の対象から外すだけです。
+
+## add するもの
+
+ディレクトリの代わりに、ログだけをまとめた `469_g5_26_logs.tar.gz` を入れます（`bins` を除いてあります）。
+
+```
+git add 469_g5_26_logs.tar.gz 469_g5_26_stdout.log 469_g5_26_sha.txt 469_N2[3-6]_results.bin \
+        469_validate_2*.tar.gz 469_validate_stdout.log 469_input26_*.tar.gz 469_build_input26_stdout.log \
+        469_kernel_maxd16.cu 469Py_kernel_maxd16_final.py 469_*.sh 469_sched_sort.py 469_gen_sample.py 469_*.c
+git status --short | head -40
+du -ch $(git diff --cached --name-only) | tail -1
+```
+
+最後の行で、add した合計の大きさが出ます。数 MB〜十数 MB なら正しい状態です。
+
+**add しないもの**：`469_g5_26_record_20261220.zip`（1.33 GB）、`469_g5_26_logs/` の中身、`constellations_N26_*`、実行ファイル（`469_kernel_maxd16`・`469_kernel_n26`・`469_kernel_n26_cpu`・`469Py_kernel_maxd16_final`）。README の節（`469_README_append.md` など）は、README を管理している場所に入れてください。
+
+## push のエラーについて
+
+`vscode-git-….sock` につなげない、というエラーです。この端末（screen の中）は、以前の VS Code の接続が残した認証の設定を持ったままで、その接続がもう無いために失敗しています。直し方は 2 つあります。
+
+1. **VS Code で NQ_CRunner2 に接続し直し、その中の新しいターミナルで `git push` する。** いつもの方法ならこれが一番簡単です。
+2. screen の端末のまま、古い設定を外してから push する。
+
+```
+unset GIT_ASKPASS VSCODE_GIT_ASKPASS_NODE VSCODE_GIT_ASKPASS_MAIN VSCODE_GIT_IPC_HANDLE
+git push
+```
+
+   この場合、ユーザー名とパスワードを聞かれます。パスワードの欄には GitHub の個人用アクセストークンを入れます。トークンは、このチャットには貼らないでください。
+
+## 急がない場合
+
+必要なものは全部 zip に入っていて、手元にあります。Git への登録は、あとで NQ_CRunner の側で zip を開いてからでも同じようにできます。その場合は、上の `git reset` だけ済ませて、NQ_CRunner2 を停止して構いません。
+"""
+
+
+"""
+add した内容は正しいです。入ったのは 11 個で、どれも小さいファイルです。
+
+`du` が失敗したのは、こちらのコマンドの誤りでした。Git はリポジトリの一番上からのパスを出すので、今のディレクトリからは見つからなかっただけです。ファイルに問題はありません。大きさは次で見られます。
+
+```
+du -ch $(git diff --cached --name-only --relative) | tail -1
+```
+
+## 1 つ確かめたいこと
+
+一覧に `469_g5_26_stdout.log` と `469_g5_26_logs/` が出ていません。「すでにコミットされている」か「対象から外れている」かのどちらかなので、次で見分けてください。
+
+```
+git ls-files 469_g5_26_logs | wc -l
+git log --oneline @{u}..HEAD
+```
+
+- **1 行目が `0`** なら、大きいディレクトリは Git に入っていません。そのまま進めて大丈夫です。
+- **1 行目が 0 でない**（数百と出る）なら、ディレクトリがコミットに入っています。2 行目に、まだ push していないコミットが並びます。その場合は、次で外してください。
+
+```
+git reset --soft @{u}
+git reset -q 469_g5_26_logs
+git status --short | grep -v '^??' | head -30
+```
+
+  - 1 行目は、まだ push していないコミットを「add した状態」に戻します。ファイルは消えません。
+  - 2 行目で、大きいディレクトリだけを対象から外します。
+  - 3 行目で、`A` が付いた小さいファイルだけが残っていることを確かめます。
+
+## そのあと
+
+```
+git commit -m "469: N=5..26 on A10G x 4 (N=26 complete, oracle match); logs and folded results"
+git push
+```
+
+push の認証エラーは前回お伝えしたとおりです。VS Code でつなぎ直した新しいターミナルから push するのが簡単です。
+
+`README.md` に `M`（変更あり、未 add）が付いています。今日の節を貼ったものなら、`git add README.md` も一緒にどうぞ。`??` の付いた `../15Bit_codon_GPU_C-Runner/` のファイルは今回と関係ないので、そのままで構いません。
+"""
+
+
+"""
+大きいディレクトリがコミットに入っています（386 個のうち、レコード別の結果がおよそ半分です）。まだ push していないコミットは `ba77a91b` の 1 つだけなので、それを戻して外します。
+
+```
+git reset --soft @{u}
+git reset -q 469_g5_26_logs
+git ls-files 469_g5_26_logs | wc -l
+git status --short | grep -v '^??' | head -30
+```
+
+- 1 行目：コミット `ba77a91b` を「add した状態」に戻します。ファイルは消えません。
+- 2 行目：`469_g5_26_logs/` だけを対象から外します。
+- 3 行目：**`0` と出れば**、外れています。
+- 4 行目：`A` の付いたファイルが、さきほどの 11 個に `469_g5_26_stdout.log` を足した 12 個前後になっていれば正しい状態です（`ba77a91b` でほかに入れていたものがあれば、それも並びます）。
+
+確かめたら、コミットし直して push します。
+
+```
+du -ch $(git diff --cached --name-only --relative) | tail -1
+git commit -m "469: N=5..26 on A10G x 4 (N=26 complete, oracle match); logs and folded results"
+git push
+```
+
+`du` の合計が数 MB〜十数 MB なら大丈夫です。もし GB の単位で出たら、まだ大きいファイルが残っているので、commit の前に `git status --short | grep -v '^??'` の出力を送ってください。
+
+push の認証は、VS Code でつなぎ直した新しいターミナルからどうぞ。
+"""
+
+
+"""
+いいえ、まだ何も push されていません。先ほどの push は認証エラーで止まっていて、コミット `ba77a91b` は NQ_CRunner2 の中にあるだけでした。
+
+そのうえで、`469_g5_26_logs` の中の **bin 以外のデータは、`469_g5_26_logs.tar.gz` に全部入っています。** この tar は、走行の最後にスクリプトが `bins`・`tmp`・`lock` を除いて作ったものです。中身は次のとおりです。
+
+- 表（`table.txt`）と N=23 以上の注記（`chunked.tsv`）
+- N=5〜22 の画面の記録とクロックの記録
+- N=23〜26 それぞれの、かたまりごとの時間と合計（`2_chunk_events.tsv`）、かたまりごとのログ（160 本）、GPU ごとのクロックと電力の記録、集計の結果
+
+この tar は add 済みなので、コミットして push すれば GitHub に入ります。
+
+## ログを 1 本ずつ GitHub で見られるようにしたい場合
+
+tar に加えて、bin を除いたファイルをそのまま入れることもできます。先ほどの `git reset` を済ませたあとで、次を流してください。
+
+```
+git add 469_g5_26_logs ':!469_g5_26_logs/N*/bins' ':!469_g5_26_logs/N*/tmp' ':!469_g5_26_logs/N*/lock'
+git ls-files 469_g5_26_logs | wc -l
+git ls-files 469_g5_26_logs | grep -c '/bins/'
+```
+
+- 2 行目は 220 前後になるはずです。
+- 3 行目が **`0`** なら、bin は入っていません。
+
+増える量は十数 MB で、ほとんどが N=26 のクロックの記録です。1 本で 100 MB を超えるものはありません。
+
+中身は tar と同じなので、どちらでも構いません。GitHub の画面でかたまりごとの時間をすぐ見たいなら入れておく、保存だけでよければ tar だけ、という選び方で大丈夫です。
+"""
+
+
+"""
+push まで通りました。GitHub に入ったのは 12 個・7.1 MB で、大きいファイルは入っていません（`852ba2de..01731315  master -> master`）。
+
+## 今の状態
+
+| もの | 場所 |
+|---|---|
+| ログ一式・畳んだ結果・sha の一覧・画面の記録 | GitHub（コミット `01731315`） |
+| 469 のソース（`.cu`・`.py`・スクリプト・`.c`） | GitHub（以前のコミットに入っています。今回の add で `A` が付かなかったのは、すでに登録済みで変更が無いためです） |
+| レコード別の結果（N=23〜26）を含む全部 | 手元の PC の zip（sha 一致を確認済み）と、NQ_CRunner2 のディスク |
+
+**これで NQ_CRunner2 は停止して大丈夫です**（終了ではなく停止にしてください）。
+
+## 残っている細かい点（どれも任意です）
+
+- **`README.md`**：変更あり・未コミットのままです。今日の節を貼ったあとで `git add README.md` → commit → push してください。NQ_CRunner の側でやっても構いません。
+- **コミットの名前**：今回のコミットは「EC2 Default User」の名前で入りました。中身には影響しません。次から自分の名前で入れたい場合は、一度だけ次を設定してください。
+
+```
+git config --global user.name "お名前"
+git config --global user.email "GitHub に登録したメールアドレス"
+```
+
+- **取り消したコミットの残り**：外した 6 GB ぶんが、NQ_CRunner2 の `.git` の中に使われないまま残っています。害はありません。ディスクを空けたい場合だけ `git gc --prune=now` を流してください。
+
+Google Drive への保存と NQ_CRunner への配置は、ご都合のよいときにどうぞ。置いたあとの照合は、同じ sha（`842be594…4fe101d`）で確かめられます。
+
+4 日半、おつかれさまでした。
 """
 
 """
+2 回目の push も通りました（`01731315..379e2aae`）。
+
+今回入ったのは 3 個です。新しく作られたのが `469_README_head_20261220.md` と `469_g5_26_results_README_append.md` の 2 個で、残りの 1 個は変更ありになっていた `README.md` のはずです。`.sh`・`.py`・`.c`・`.cu` は何も増えていないので、469 のソースは前から登録済みで、変更もありません。
+
+念のため、最後に次の 2 行だけ見てください。
+
+```
+git show --stat HEAD | tail -5
+git status --short | grep -v '^??'
+```
+
+- 1 行目に `README.md` が出れば、README も入っています。
+- 2 行目に何も出なければ、登録もれはありません。
+
+これで NQ_CRunner2 は停止して大丈夫です（終了ではなく停止です）。レコード別の結果を含む zip は手元の PC にあり、sha も一致しています。
 """
 
+"""
+確認できました。`README.md` も入っていて、登録もれはありません（2 行目に何も出ていないので、未コミットの変更はゼロです）。
+
+GitHub の側はこれで揃いました。
+
+- `01731315`：ログ一式・畳んだ結果・sha の一覧・画面の記録
+- `379e2aae`：README と、今日の 2 つの節
+
+NQ_CRunner2 は停止してください（終了ではなく停止です）。
+"""
+
+"""
+はい、置いておくのがよいです。レコード別の結果（N=23〜26）は GitHub に入れられず、作り直すには N=26 だけで 4 枚・3.7 日かかるからです。今後カーネルを変えたとき、1 件ずつ突き合わせる基準になります。
+
+## Google Drive に入れるもの
+
+展開したフォルダではなく、**zip のまま 1 個**で入れてください。あとで同じ sha（`842be594…4fe101d`）で確かめられます。
+
+フォルダの一番上にある `2_chunk_events.tsv`（12/20 19:34）は zip の中身ではなく、走行の途中で送っていただいた 60 かたまり時点のものです。完走後の版は `469_g5_26_logs.tar.gz` の中に入っているので、消しても構いません。
+
+## NQ_CRunner に置くとき
+
+起動したら、次の順でお願いします。
+
+```
+cd /home/ec2-user/Github/N-Queens && git pull
+cd 16Bit_codon_GPU_C-Runner_N26 && df -h .
+```
+
+`16Bit_codon_GPU_C-Runner_N26` は、この `git pull` で初めて NQ_CRunner にできます。空きは 5 GB あれば足ります（zip 1.33 GB と、展開後のおよそ 2〜3 GB）。
+
+zip をこのディレクトリに置いたら、次を流してください。
+
+```
+sha256sum 469_g5_26_record_20261220.zip
+unzip -n 469_g5_26_record_20261220.zip
+sha256sum -c --ignore-missing 469_g5_26_sha.txt
+printf '%s\n' '469_g5_26_logs/' '469_g5_26_record_*.zip' >> .gitignore
+git status --short | grep -v '^??'
+```
+
+- 1 行目：sha が上の値と同じことを確かめます。
+- 2 行目：`-n` は、すでにあるファイル（`git pull` で入ったもの）を上書きしません。レコード別の結果は `469_g5_26_logs/N2x/bins/` に入ります。
+- 3 行目：**`OK` が 8 行**出れば正しい状態です（畳んだ結果 4 個と、レコード別 4 個）。N=26 の入力は NQ_CRunner に無いので、その行は飛ばされます。
+- 4 行目：大きいファイルを誤って `git add` しないための設定です。今日と同じことが起きなくなります。
+- 5 行目：`.gitignore` だけが出るはずです。これは add して push して構いません。
+
+確かめたあとは、NQ_CRunner の上の zip は消して構いません（PC と Google Drive にあります）。
+
+## 1 つだけ知っておいてほしいこと
+
+**N=26 の入力（3.99 GB）は zip に入っていません。** 今あるのは、停止した NQ_CRunner2 のディスクの中だけです。停止ではディスクは消えないので、そのままで問題ありません。
+
+レコード別の結果は、この入力と同じ並びで 1 件ずつ対応しています。入力は `469_build_input26.sh` で作り直せて（NQ_CRunner2 で 18 分）、sha（`5ee329187b1e9d8c`）で同じものかどうか確かめられます。NQ_CRunner（メモリ 32 GB）で作り直せるかどうかは、まだ試していません。必要になったときに確かめましょう。
+
+`git pull` で何か言われたら、出力をそのまま送ってください。
+"""
+
+"""
+## ファイル名と場所
+
+```
+constellations_N26_7.bin.soa_ref_361.bin.d18only_469.bin.sched394f.bin
+```
+
+- 場所：NQ_CRunner2 の `/home/ec2-user/Github/N-Queens/16Bit_codon_GPU_C-Runner_N26/`
+- 大きさ：3,994,117,176 バイト（3.99 GB）
+- sha256 の先頭：`5ee329187b1e9d8c`
+
+`constellations_N26_` で始まるファイルがほかにあっても、それらは作る途中のものです。必要なのは、この 1 個だけです。
+
+## 取り出すには、NQ_CRunner2 をもう一度起動する必要があります
+
+このファイルは、停止した NQ_CRunner2 のディスクにしかありません。起動して取り出し、また停止する、という手順になります。作業そのものは数分です。
+
+PC を通さず、**NQ_CRunner から直接取りに行く**のが一番速いです。両方を起動した状態で、NQ_CRunner の側で次を流してください。
+
+```
+cd /home/ec2-user/Github/N-Queens/17Bit_codon_GPU_C-Runner_N27
+df -h .
+rsync -avP -e "ssh -i /home/ec2-user/Github/amazonAWS/nlpkey.pem" \
+  ec2-user@172.31.14.140:/home/ec2-user/Github/N-Queens/16Bit_codon_GPU_C-Runner_N26/constellations_N26_7.bin.soa_ref_361.bin.d18only_469.bin.sched394f.bin ./
+```
+
+- `df -h .` の「残り」が **10 GB 以上**あることを先に確かめてください（入力 4 GB と、zip の展開ぶん 3 GB ほど）。送っていただいた出力は途中で切れていて、残りが読めませんでした。
+- NQ_CRunner2 の内部のアドレス（172.31.14.140）は、停止しても変わりません。
+
+PC にも置きたい場合は、zip のときと同じ方法で、同じファイル名を指定して落としてください。Windows での確かめ方は `certutil -hashfile <ファイル名> SHA256` です。
+
+もし 12xlarge が容量の都合で起動できなかったら、無理に待たなくて大丈夫です。このファイルは `469_build_input26.sh` で作り直せます。
+
+## zip の展開と照合（17Bit のフォルダで）
+
+置き場所が変わっても手順は同じです。入力を取ってきたあとに流すと、まとめて確かめられます。
+
+```
+cd /home/ec2-user/Github/N-Queens/17Bit_codon_GPU_C-Runner_N27
+sha256sum 469_g5_26_record_20261220.zip
+unzip -n 469_g5_26_record_20261220.zip
+sha256sum -c --ignore-missing 469_g5_26_sha.txt
+printf '%s\n' '469_g5_26_logs/' '469_g5_26_record_*.zip' 'constellations_N*' >> .gitignore
+git status --short | grep -v '^??' ; git status --short . | head -20
+```
+
+- 1 行目の sha は `842be594…4fe101d` と同じになります。
+- 3 行目は、入力まで置いてあれば **`OK` が 9 行**、入力が無ければ 8 行です。
+- 4 行目は、大きいファイル（レコード別の結果・zip・入力）を誤って `git add` しないための設定です。
+- 最後の行で、大きいファイルが一覧に出てこないことを確かめます。
+
+取り出しと照合が済んだら、NQ_CRunner2 をもう一度停止してください。
+"""
+
+"""
+全部そろいました。
+
+- zip の sha は一致しています（`842be594…4fe101d`）。
+- 照合は **9 行すべて「完了」**です。畳んだ結果 4 個、レコード別の結果 4 個、N=26 の入力 1 個が、NQ_CRunner2 にあったものと同じです。
+- `git status` に出ているのは `?? ./`（新しいフォルダが未登録）だけで、ほかに変更はありません。大きいファイルは `.gitignore` で外れています。
+
+これで NQ_CRunner の上に、N=26 の入力と、N=23〜26 のレコード別の結果が対になって置かれました。今後カーネルを変えたときに、1 件ずつ突き合わせる基準として使えます。
+
+## 残りの作業
+
+1. **NQ_CRunner2 を停止してください**（入力の転送のために起動した場合）。
+2. NQ_CRunner の上の zip（1.33 GB）は、消しても構いません。PC と Google Drive に同じものがあります。
+
+```
+rm 469_g5_26_record_20261220.zip
+```
+
+## 2 点だけ補足
+
+- `469_g5_26_results_README_append.md` と `469_README_head_20261220.md` は、zip を作ったあとにできたので、zip には入っていません。どちらも GitHub（`379e2aae`）と `16Bit_codon_GPU_C-Runner_N26` にあります。
+- `17Bit_codon_GPU_C-Runner_N27` を Git に登録するかどうかは、急ぎません。中身の小さいファイルは 16Bit のフォルダと同じものです。N=27 の作業を始めるときに、必要なものだけ入れれば足ります。今入れる場合は、先に次で量を確かめてください（30 個あまり・8 MB 前後なら正しい状態です）。
+
+```
+git add -n . | wc -l
+```
+"""
+
+"""
+NQ_CRunner では、N=23〜25 の**入力**は `../16Bit_codon_GPU_C-Runner_N26` ではなく `../15Bit_codon_GPU_C-Runner` にあります。16Bit のフォルダは今回の `git pull` でできたばかりで、Git に入っているものしかありません（NQ_CRunner2 では、私が 15Bit へのリンクを張っていたので 16Bit にあるように見えていました）。
+
+なお、N=23〜25 の**結果**の bin（`469_N2x_results.bin` と、`469_g5_26_logs/N2x/bins/` のレコード別）は、もうこのフォルダにあり、照合も済んでいます。
+
+## 入力を持ってくる
+
+まず、どのファイルがあるかを見てください。
+
+```
+ls -la ../15Bit_codon_GPU_C-Runner/constellations_N2[3-5]_*sched394f.bin
+```
+
+**N ごとに 1 個ずつ、計 3 個**出たら、次で持ってきます。同じディスクの上なので、コピーではなくリンクにします（N=25 だけで 2.7 GB あるためです）。
+
+```
+for f in ../15Bit_codon_GPU_C-Runner/constellations_N2[3-5]_*sched394f.bin; do ln -s "$(readlink -f "$f")" . ; done
+ls -la constellations_N2*
+```
+
+リンクではなく実体を置きたい場合は、`ln -s "$(readlink -f "$f")" .` を `cp -p "$f" .` に替えてください。どちらも `.gitignore` の `constellations_N*` で Git の対象から外れます。
+
+1 つの N に 2 個以上出た場合は、古い版が混ざっています。その一覧を送ってください。どれが本番のものかをお伝えします。
+
+## 入力と結果が対になっているかの確かめ
+
+入力は 1 件 28 バイト、レコード別の結果は 1 件 8 バイトです。件数が同じなら対になっています。
+
+```
+for n in 23 24 25 26; do
+  i=$(ls constellations_N${n}_*sched394f.bin)
+  r=469_g5_26_logs/N$n/bins/N${n}_results_per_record.bin
+  echo "N=$n 入力=$(( $(stat -Lc %s "$i") / 28 )) 件  結果=$(( $(stat -c %s "$r") / 8 )) 件"
+done
+```
+
+4 行とも「入力」と「結果」が同じ数になれば正しい状態です。N=25 は 98,138,478 件、N=26 は 142,647,042 件になります。
+"""
+
+"""
+4 個出ましたが、問題ありません。N=24 の 2 個は**同じファイルに名前が 2 つ付いているだけ**です。大きさと日時が同じで、権限の次の数字が `2` になっているのがその印です（414 で作ったものに、415 で別名を付けたものです）。
+
+確かめたい場合は、次で左端の番号が同じになることを見てください。
+
+```
+ls -li ../15Bit_codon_GPU_C-Runner/constellations_N24_*sched394f.bin
+```
+
+## 持ってくる
+
+4 つの名前をそのままリンクします。中身は 3 個ぶんなので、ディスクは増えません。
+
+```
+for f in ../15Bit_codon_GPU_C-Runner/constellations_N2[3-5]_*sched394f.bin; do ln -s "$(readlink -f "$f")" . ; done
+ls -la constellations_N2*
+```
+
+`->` の付いた行が 4 つと、N=26 の実体が 1 つ並べば正しい状態です。
+
+## 入力と結果が対になっているかの確かめ
+
+```
+for n in 23 24 25 26; do
+  i=$(ls constellations_N${n}_*sched394f.bin | tail -1)
+  r=469_g5_26_logs/N$n/bins/N${n}_results_per_record.bin
+  echo "N=$n 入力=$(( $(stat -Lc %s "$i") / 28 )) 件  結果=$(( $(stat -c %s "$r") / 8 )) 件"
+done
+```
+
+次の数が、入力と結果の両方に出るはずです。
+
+| N | 件数 |
+|---|---|
+| 23 | 44,271,796 |
+| 24 | 66,737,631 |
+| 25 | 98,138,478 |
+| 26 | 142,647,042 |
+"""
+
+"""
+```
+cd /home/ec2-user/Github/N-Queens/17Bit_codon_GPU_C-Runner_N27
+df -h .
+find . -maxdepth 1 -type l -name 'constellations_N2*' -delete
+cp -a ../15Bit_codon_GPU_C-Runner/constellations_N2[3-5]_*sched394f.bin .
+ls -li constellations_N2*
+```
+
+- 2 行目：「残り」が **6 GB 以上**あることを確かめてください。コピーするのは合計 5.9 GB です（N=23 が 1.24 GB、N=24 が 1.87 GB、N=25 が 2.75 GB）。
+- 3 行目：さきほどのリンクを張っていた場合に、それだけを消します。消すのはリンクだけで、N=26 の実体には触れません。張っていなければ何も起きません。
+- 4 行目：`-a` を付けているので、日時がそのまま残り、N=24 の 2 つの名前は「同じファイルに名前が 2 つ」のままコピーされます。1.87 GB が 2 倍になることはありません。
+- 5 行目：`->` の付かない行が 5 つ並べば実体です。N=24 の 2 行は、左端の番号が同じになります。
+
+## コピーが元と同じかの確かめ
+
+```
+for f in constellations_N2[3-5]_*sched394f.bin; do cmp "$f" ../15Bit_codon_GPU_C-Runner/"$f" && echo "$f: 同じ"; done
+```
+
+「同じ」が 4 行出れば大丈夫です。1 分ほどかかります。
+
+## 入力と結果が対になっているかの確かめ
+
+```
+for n in 23 24 25 26; do
+  i=$(ls constellations_N${n}_*sched394f.bin | tail -1)
+  r=469_g5_26_logs/N$n/bins/N${n}_results_per_record.bin
+  echo "N=$n 入力=$(( $(stat -Lc %s "$i") / 28 )) 件  結果=$(( $(stat -c %s "$r") / 8 )) 件"
+done
+```
+
+N=23 は 44,271,796 件、N=24 は 66,737,631 件、N=25 は 98,138,478 件、N=26 は 142,647,042 件が、入力と結果の両方に出るはずです。
+"""
+
+"""
+4 行とも「同じ」で、件数も 4 つの N すべてで入力と結果が一致しています。
+
+これで `17Bit_codon_GPU_C-Runner_N27` に、N=23〜26 の入力とレコード別の結果が対でそろいました。
+
+| N | 件数 | 入力 | レコード別の結果 |
+|---|---|---|---|
+| 23 | 44,271,796 | 元と同じ | sha 照合済み |
+| 24 | 66,737,631 | 元と同じ | sha 照合済み |
+| 25 | 98,138,478 | 元と同じ | sha 照合済み |
+| 26 | 142,647,042 | sha 照合済み | sha 照合済み |
+
+ただし、件数の一致で確かめたのは「数が同じ」ことまでです。N=23〜25 の入力は NQ_CRunner2 で使ったものと sha では比べていません（一覧に入っているのは N=26 の入力だけです）。12/16 の転送のときに rsync が「送るものなし」と答えているので、同じものと考えてよい状態です。
+
+残りは、NQ_CRunner2 の停止だけです（起動したままの場合）。
+"""
+
+"""
+これで片付けは全部終わりました。
+
+- **GitHub**：ソース、ログ一式、畳んだ結果、README（`379e2aae`）
+- **NQ_CRunner**（`17Bit_codon_GPU_C-Runner_N27`）：N=23〜26 の入力と、レコード別の結果
+- **PC と Google Drive**：zip（sha `842be594…4fe101d`）
+- **NQ_CRunner2**：停止中。ディスクはそのまま残っています。
+
+N=27 の相談は、始めたいときに声をかけてください。
+"""
 
 
 import gpu
